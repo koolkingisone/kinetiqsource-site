@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KinetiqSource | Hardware sourcing you can watch working</title>
-<meta name="description" content="We compare technical parts from China, Europe and the US on material, performance and delivered cost, and show you the result in a 60-second 3D cutaway before you commit to production.">
+<title>KinetiqSource | Where should your part be made?</title>
+<meta name="description" content="We compare makers in China, Europe and the US on cost and performance, and show you the answer in a 60-second 3D film. Then we source the part and deliver it in the EU.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Don't just read the spec sheet. Watch it work.">
-<meta property="og:description" content="Parts from China, Europe and the US, compared on material, performance and delivered cost.">
+<meta property="og:title" content="Where should your part be made?">
+<meta property="og:description" content="China, Europe or the US: compared on cost and performance, shown in a 60-second 3D film.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -18,188 +18,96 @@
 <header class="top">
   <a class="brand" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor"/><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="var(--cut)"/></svg>KinetiqSource</a>
   <nav aria-label="Main">
-    <a href="#compare">Compare origins</a><a href="#why">Why video</a><a href="#how">How it works</a><a href="#examples">Examples</a><a href="#videos">Video style</a>
+    <a href="#search">What we do</a><a href="#film">The film</a><a href="#cost">Cost</a><a href="#examples">Examples</a>
   </nav>
   <button id="theme" type="button" aria-label="Switch between light and dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-  <a class="btn small" href="#contact">Request a video</a>
+  <a class="btn small" href="#contact">Request a check</a>
 </header>
 
 <main id="main">
-<section class="hero">
-  <div class="say">
-    <h1>China, Europe or the US? See which part performs better.</h1>
-    <p>Tell us what you need. Together with your team we find candidate parts from around the world, check their materials, calculate how they perform and work out what they cost delivered to you. Then we show you the answer in a 60-second 3D cutaway.</p>
-    <p class="acts"><a class="btn" href="#contact">Request a feasibility video</a><a class="more" href="#compare">Compare delivered cost</a></p>
+<div class="story" id="story">
+  <div class="stage" id="stage" aria-hidden="true">
+    <img id="still" src="assets/hero.webp" alt="" width="1200" height="1200">
+    <canvas id="scene"></canvas>
+    <div id="tags"></div>
   </div>
-  <figure class="reelbox">
-    <video id="demo" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" src="assets/demo.mp4" aria-label="60-second demo: one drone arm, three countries of origin, compared by stiffness and delivered cost"></video>
-    <figcaption>Demo with a made-up example design. The prices are examples, not quotes, and the bending values are simplified calculations.</figcaption>
-  </figure>
-</section>
 
-<section id="compare" class="band">
-  <h2>The cheapest quote is not always the cheapest part</h2>
-  <p class="lead">Freight, duty and inspection land on every order. On a small order they can outweigh the unit price. Move the quantity, or type in your own quotes.</p>
-  <p class="flag"><strong>Example prices.</strong> These are made-up numbers to show the method, not supplier quotes.</p>
-  <div class="calc">
-    <div class="ins">
-      <label for="qty">Order quantity <output id="qtyout" for="qty"></output></label>
-      <input id="qty" type="range" min="0" max="100" value="33">
-      <table class="stack"><thead><tr><th>Made in</th><th>Unit price €</th><th>Freight per order €</th><th>Inspection per order €</th><th>Duty %</th></tr></thead><tbody id="quotes"></tbody></table>
+  <section class="step first">
+    <div class="say">
+      <h1>Where should your part be made?</h1>
+      <p>We compare makers in China, Europe and the US on cost and performance. You get the answer as a 60-second 3D film.</p>
+      <p class="acts"><a class="btn" href="#film">Watch a film</a><a class="more" href="#search">See how it works</a></p>
     </div>
-    <div class="outs"><h3 id="winner" aria-live="polite"></h3><div class="bars" id="landed"></div>
-    <p class="note">VAT is left out and 2% rejects are assumed for every origin. Duty is for parts classed as other aluminium articles (CN 7616 99): 6% from China, and 0% for US-origin goods under Regulation (EU) 2026/1455, which the EU can suspend. Rates checked December 2026. Your part's customs code decides the real rate.</p></div>
-  </div>
-</section>
+  </section>
+  <section class="step" id="search"><div class="say">
+    <h2>We search the world for it</h2>
+    <p>You tell us the part. We find who can make it.</p>
+  </div></section>
+  <section class="step" id="test"><div class="say">
+    <h2>We see which one holds up</h2>
+    <p>Same load, different makers. The weak one shows itself.</p>
+    <p class="note">Illustration, not test data.</p>
+  </div></section>
+  <section class="step" id="show"><div class="say">
+    <h2>We open it up so you can see why</h2>
+    <p>A short 3D film instead of a 40-page PDF.</p>
+  </div></section>
+  <section class="step" id="deliver"><div class="say">
+    <h2>We source it and bring it to you</h2>
+    <p>Samples first, then production, delivered in the EU.</p>
+  </div></section>
+</div>
 
-<section id="why" class="band steel">
-  <h2>Don't just read the spec sheet. Watch it work.</h2>
-  <p class="lead">Once we know which part is better, everyone has to agree on why. Both sides here describe one O-ring groove. One takes a careful read. The other lets everyone in the meeting see the risk.</p>
-  <div class="duel">
-    <div class="sheet">
-      <h3>As a datasheet</h3>
-      <p>4.3.2 Static face seal. Elastomeric O-ring, cord section 2.62 mm ±0.08 mm, seated in rectangular gland, depth 2.00 mm nominal. Gland depth tolerance and closure flatness shall be considered cumulatively with cord tolerance when establishing minimum and maximum compression.</p>
-      <p>4.3.3 Min. compression, expressed as (d<sub>min</sub> − h<sub>max</sub> − g<sub>max</sub>) / d<sub>min</sub>, shall not be less than 15 %. Closure gap g is the residual separation between mating faces after fastener torque per table 7, incl. flatness deviation.</p>
-      <p>4.3.4 Compliance with ingress protection code IP67 per IEC 60529 is contingent on 4.3.2 and 4.3.3.</p>
-      <p class="ask">Quick check: how far can the lid lift before the seal is at risk?</p>
-      <p class="note">The video never replaces the documents. You still get drawings, tolerances and supplier data. The video makes sure everyone reads them the same way.</p>
-    </div>
-    <div class="show">
-      <h3>As a cutaway</h3>
-      <svg id="seal" viewBox="0 0 320 170" role="img" aria-label="Cross-section of an O-ring squeezed between a lid and a groove"></svg>
-      <label for="gap">Drag to lift the lid <output id="gapout" for="gap"></output></label>
-      <input id="gap" type="range" min="0" max="0.6" step="0.01" value="0.05">
-      <p id="verdict" aria-live="polite"></p>
-    </div>
-  </div>
-</section>
-
-<section id="how" class="band">
-  <h2>How it works</h2>
-  <ol class="steps">
-    <li><h3>Share your requirement</h3><p>A drawing, a CAD file, a sample or a paragraph. We agree with your engineers what the part must survive and what "better" means.</p></li>
-    <li><h3>We source and run feasibility checks</h3><p>We compare parts from China, Europe and the US: material grade, tolerances, calculated performance and delivered cost. We vet the makers of the best ones.</p></li>
-    <li><h3>Video breakdown and physical samples</h3><p>You watch the candidates side by side and see where each one could fail. Then you test real samples against the same points.</p></li>
-    <li><h3>Customised production and EU delivery</h3><p>Once you approve the sample, we manage production, branding, inspection and delivery to your site in the EU.</p></li>
-  </ol>
-</section>
-
-<section id="examples" class="band">
-  <h2>Three example projects</h2>
-  <p class="lead">Each one asks which origin performs better, and shows how we check a part and how we would film it.</p>
-  <p class="flag"><strong>Worked examples, not client jobs.</strong> The figures are simplified hand calculations or typical published values. They are not FEA results or test data.</p>
-
-  <details class="case" name="case" open>
-    <summary><svg data-draw="b4" viewBox="0 0 160 100" aria-hidden="true"></svg><span><strong>Drone gimbal bracket</strong>Three origins, two aluminium grades and a carbon nylon option</span></summary>
-    <div class="body">
-      <div class="cols">
-        <div><h4>The problem</h4><p>A CNC-machined 6061 arm holds a 0.35 kg camera 120 mm from the motor. The team has quotes from three regions and wants to know which arm is better, and whether carbon-filled nylon or 7075 would beat them all.</p></div>
-        <div><h4>What the check found</h4><p>Origin barely matters: the usual alloys differ by under 2% in stiffness. Shape and material matter a lot. In the same shape, nylon is 56% lighter but keeps only 12% of the stiffness, so the picture shakes. Redrawn as a 20 mm tall I-section, nylon matches the original.</p></div>
-        <div><h4>What we would recommend</h4><p>Printed nylon I-section if 20 mm of height is free, with metal inserts at the screws and the layers running along the arm. If height is tight, pocket the aluminium. 7075 is only 4% stiffer than 6061, so pay for it only where threads or lugs need the strength.</p></div>
-      </div>
-      <h4>What each region would usually offer</h4>
-      <table class="stack origin"><thead><tr><th></th><th>China</th><th>Europe</th><th>US</th></tr></thead><tbody>
-        <tr><td>Usual alloy</td><td>6061-T6</td><td>EN AW-6082-T6</td><td>6061-T6</td></tr>
-        <tr><td>Elastic modulus</td><td>68.9 GPa</td><td>70 GPa</td><td>68.9 GPa</td></tr>
-        <tr><td>Tip sag at 10 g</td><td>0.48 mm</td><td>0.47 mm</td><td>0.48 mm</td></tr>
-        <tr><td>Cheapest at our example prices</td><td>From about 250 parts</td><td>Below about 200 parts</td><td>At no quantity</td></tr>
-      </tbody></table>
-      <h4>Mass and stiffness against the original arm</h4>
-      <div class="bars" id="bars"></div>
-      <p class="note">Cost is quoted per job. The main driver here is machining: a pocketed metal arm takes more cutter time, a printed arm does not.</p>
-      <h4>Video storyboard</h4>
-      <ol class="board">
-        <li><svg data-draw="b1" viewBox="0 0 160 100" aria-hidden="true"></svg><p>The camera drops onto the arm at 10 g.</p></li>
-        <li><svg data-draw="b2" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Load runs through the top and bottom skins. The middle hardly works.</p></li>
-        <li><svg data-draw="b3" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Swap in nylon, same shape. The tip sags 4.0 mm instead of 0.5 mm.</p></li>
-        <li><svg data-draw="b4" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Cut the arm. Move material to the skins and the stiffness returns.</p></li>
-      </ol>
-    </div>
-  </details>
-
-  <details class="case" name="case">
-    <summary><svg data-draw="h1" viewBox="0 0 160 100" aria-hidden="true"></svg><span><strong>Harsh-environment sensor housing</strong>Casting alloy by region, IP67 sealing and heat</span></summary>
-    <div class="body">
-      <div class="cols">
-        <div><h4>The problem</h4><p>A 100 × 80 × 50 mm aluminium housing carries 4 W of electronics in 40 °C air, and gets hosed down with cold water. It must meet IP67. Each region offers a different casting alloy, and two suppliers quote the same drawing with different tolerances.</p></div>
-        <div><h4>What the check found</h4><p>Copper makes cast aluminium corrode faster, so the low-copper European grade suits wash-down best. Tolerance matters as much. Supplier A holds the groove to ±0.05 mm, so the O-ring is always squeezed at least 17%. Supplier B's ±0.15 mm and less flat lid can leave 7.5%. Cooling from 55 to 10 °C also pulls about 14 kPa of vacuum, more than the 10 kPa of the 1 m immersion test.</p></div>
-        <div><h4>What we would recommend</h4><p>Specify the low-copper alloy and get it quoted in every region. Choose Supplier A, or B with the lid face machined after casting. Add a pressure-equalising vent so the housing stops sucking water past the seal. Fit a thermal pad: the board drops from roughly 106 °C to 59 °C.</p></div>
-      </div>
-      <h4>What each region would usually offer</h4>
-      <table class="stack origin"><thead><tr><th></th><th>China</th><th>Europe</th><th>US</th></tr></thead><tbody>
-        <tr><td>Usual casting alloy</td><td>ADC12</td><td>EN AC-44300</td><td>A380</td></tr>
-        <tr><td>Copper content</td><td>1.5 to 3.5%</td><td>0.1% at most</td><td>3 to 4%</td></tr>
-        <tr><td>In salt or wash-down</td><td>Needs good coating</td><td>Best of the three</td><td>Needs good coating</td></tr>
-        <tr><td>Thermal conductivity</td><td>Ask for the certificate</td><td>About 130 W/m·K</td><td>About 96 W/m·K</td></tr>
-      </tbody></table>
-      <h4>O-ring squeeze, worst case to worst case</h4>
-      <div class="ranges" id="ranges"></div>
-      <h4>Video storyboard</h4>
-      <ol class="board">
-        <li><svg data-draw="h1" viewBox="0 0 160 100" aria-hidden="true"></svg><p>The housing opens: lid, O-ring, base.</p></li>
-        <li><svg data-draw="h2" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Two grooves side by side. One grips the ring, one barely touches it.</p></li>
-        <li><svg data-draw="h3" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Cold water hits a warm box. The air shrinks and pulls water at the seal.</p></li>
-        <li><svg data-draw="h4" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Heat is trapped by an air gap, then escapes through the pad into the wall.</p></li>
-      </ol>
-    </div>
-  </details>
-
-  <details class="case" name="case">
-    <summary><svg data-draw="g1" viewBox="0 0 160 100" aria-hidden="true"></svg><span><strong>Compact high-torque actuator</strong>Gear steel by region, backlash and an OEM flange</span></summary>
-    <div class="body">
-      <div class="cols">
-        <div><h4>The problem</h4><p>A European automation builder needs a 25:1 actuator delivering 40 Nm for a small robot joint with a 300 mm arm. Units from all three regions fit on paper. Each lists backlash as one number, with no hint of where it comes from.</p></div>
-        <div><h4>What the check found</h4><p>All three regions have a case-hardening gear steel that can do this. Gear accuracy decides the winner. In a two-stage planetary, 83% of the backlash comes from the output stage, because the second stage divides the first stage's play by five. At 0.10 mm of play per mesh the arm tip wanders 2.0 mm. At 0.04 mm it is 0.8 mm.</p></div>
-        <div><h4>What we would recommend</h4><p>Pay for ground gears in the output stage only and keep standard gears in the first. Use hardened steel: tooth bending is near 190 MPa with a service factor, too much for moulded plastic. Machine the output flange to the ISO 9409-1-50-4-M6 pattern so standard tooling bolts on.</p></div>
-      </div>
-      <h4>What each region would usually offer</h4>
-      <table class="stack origin"><thead><tr><th></th><th>China</th><th>Europe</th><th>US</th></tr></thead><tbody>
-        <tr><td>Usual gear steel</td><td>20CrMnTi</td><td>16MnCr5</td><td>AISI 8620</td></tr>
-        <tr><td>Alloying</td><td>Chromium, manganese, titanium</td><td>Chromium, manganese</td><td>Nickel, chromium, molybdenum</td></tr>
-        <tr><td>Hardening</td><td>Case hardened</td><td>Case hardened</td><td>Case hardened</td></tr>
-        <tr><td>What to demand</td><td colspan="3">The same accuracy class, case depth and hardness report from all three</td></tr>
-      </tbody></table>
-      <div class="gearbox"><figure class="film" aria-label="Animated cutaway of a planetary gear stage">
-    <svg id="gear" viewBox="-52 -52 104 104" role="img" aria-label="Planetary gear stage seen in section: a sun gear drives three planet gears inside a fixed ring gear"></svg>
-    <figcaption>
-      <div class="scenes" id="scenes" role="group" aria-label="Scenes"></div>
-      <p id="caption">The small sun gear in the middle is driven by the motor.</p>
-      <button id="play" type="button">Pause</button>
-    </figcaption>
-  </figure></div>
-      <h4>Where the backlash comes from</h4>
-      <div class="bars" id="lash"></div>
-      <h4>Video storyboard</h4>
-      <ol class="board">
-        <li><svg data-draw="g1" viewBox="0 0 160 100" aria-hidden="true"></svg><p>The actuator pulls apart along its axis: motor, two stages, flange.</p></li>
-        <li><svg data-draw="g2" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Zoom to one tooth. Reverse the motor and the gap closes before anything moves.</p></li>
-        <li><svg data-draw="g3" viewBox="0 0 160 100" aria-hidden="true"></svg><p>Pull back. That tiny gap becomes a visible wobble at the arm tip.</p></li>
-        <li><svg data-draw="g4" viewBox="0 0 160 100" aria-hidden="true"></svg><p>The custom flange turns, four M6 holes line up and the tool bolts on.</p></li>
-      </ol>
-    </div>
-  </details>
-</section>
-
-<section id="videos" class="band red">
-  <h2>Sixty seconds, one engineering question</h2>
-  <p class="lead">We produce short cutaway animations, exploded-view assemblies, and stress and failure explainers. We borrow the pace of the best short-form 3D videos and the clarity of good engineering teaching, so your team understands the part on the first watch.</p>
-  <div class="reel" role="img" aria-label="Structure of a 60-second video: question 5 seconds, cutaway 15, failure 20, fix 12, decision 8">
-    <div style="flex:5"><b>5 s</b></div><div style="flex:15"><b>15 s</b></div><div style="flex:20"><b>20 s</b></div><div style="flex:12"><b>12 s</b></div><div style="flex:8"><b>8 s</b></div>
-  </div>
-  <dl class="parts">
-    <div><dt>Question</dt><dd>What could go wrong with this part?</dd></div>
-    <div><dt>Cutaway</dt><dd>Open it up and show what each piece does.</dd></div>
-    <div><dt>Failure</dt><dd>Load it, heat it or soak it until it gives.</dd></div>
-    <div><dt>Fix</dt><dd>Change the design on screen and run it again.</dd></div>
-    <div><dt>Decision</dt><dd>The choice, the number behind it and the trade-off.</dd></div>
-  </dl>
-</section>
-
-<section id="contact" class="band ask-us">
+<section id="film" class="band film">
+  <video id="demo" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" src="assets/demo.mp4" aria-label="60-second demo: one drone arm, three countries of origin, compared by stiffness and delivered cost"></video>
   <div>
+    <h2>This is what you get</h2>
+    <p class="lead">One part. Three countries. One clear answer in 60 seconds.</p>
+    <a class="btn white" id="playfilm" href="assets/demo.mp4">Play the film</a>
+    <p class="fine">Demo with a made-up design. Prices are examples, not quotes, and the bending values are simplified calculations.</p>
+  </div>
+</section>
+
+<section id="cost" class="band">
+  <h2>The cheapest country changes with quantity</h2>
+  <div class="ins"><label for="qty"><span>Drag to change your order</span><output id="qtyout" for="qty"></output></label>
+  <input id="qty" type="range" min="0" max="100" value="22"></div>
+  <div id="landed"></div>
+  <ul class="key"><li>Part</li><li>Freight</li><li>Duty and inspection</li></ul>
+  <p id="winner" role="status"></p>
+  <p class="note">Cost per part, delivered. Example prices, made up to show the method. They are not quotes.</p>
+</section>
+
+<section id="examples" class="band steel">
+  <h2>What a check can find</h2>
+  <div class="finds">
+    <article class="wide">
+      <div class="show"><svg id="seal" viewBox="0 0 320 170" role="img" aria-label="Cutaway of a rubber seal in its groove"></svg>
+      <label for="gap"><span>Open the lid gap</span><output id="gapout" for="gap"></output></label>
+      <input id="gap" type="range" min="0" max="0.6" step="0.01" value="0.05"></div>
+      <div><h3>Will this seal leak?</h3><p id="verdict" role="status"></p></div>
+    </article>
+    <article>
+      <svg data-draw="b4" viewBox="0 0 160 100" role="img" aria-label="A solid arm next to an I-shaped arm"></svg>
+      <h3>Same arm, half the weight</h3>
+      <p class="big">48% lighter<br>39% stiffer</p>
+      <p>Better alloy, smarter shape.</p>
+    </article>
+    <article>
+      <svg data-draw="g3" viewBox="0 0 160 100" role="img" aria-label="A gear with an arm that wobbles at the tip"></svg>
+      <h3>Same gearbox, tighter gears</h3>
+      <p class="big">2.0 mm wobble<br>down to 0.8 mm</p>
+      <p>Calculated at the arm tip.</p>
+    </article>
+  </div>
+  <p class="note">Worked examples from hand calculations. Not client jobs, FEA results or test data.</p>
+</section>
+
+<section id="contact" class="band red">
+  <p class="aim">Our aim: the right part, from the right country, the first time.</p>
+  <div class="ask-us">
     <h2>Request a feasibility check</h2>
-    <p>Tell us about the part. We reply with questions, or with what we would check first.</p>
-    <p class="flag"><strong>Requests open soon.</strong> We are setting up our inbox. Our email address and request form will appear here.</p>
+    <p><strong>Requests open soon.</strong> We are setting up our inbox.</p>
     <!-- When the mailbox works: put the email link here and remove "hidden" from the form below. -->
   </div>
   <form id="form" novalidate hidden>
@@ -211,19 +119,20 @@
     </div>
     <p><label for="f-part">What is the part, and what must it survive?</label><textarea id="f-part" name="requirement" rows="5" required></textarea></p>
     <p class="hp" aria-hidden="true"><label for="f-site">Leave this empty</label><input id="f-site" name="_gotcha" tabindex="-1" autocomplete="off"></p>
-    <button class="btn" type="submit">Request a feasibility video</button>
+    <button class="btn white" type="submit">Request a check</button>
     <p id="status" role="status"></p>
     <textarea id="copytext" rows="7" readonly hidden aria-label="Your request as text"></textarea>
     <button id="copy" type="button" hidden>Copy request</button>
-    <p class="note">We use these details only to answer your request.</p>
+    <p class="fine">We use these details only to answer your request.</p>
   </form>
 </section>
 </main>
 
 <footer class="band">
-  <p><strong>KinetiqSource</strong><br>Parts compared worldwide on material, performance and cost. Based in Sweden, delivering in the EU.</p>
+  <p><strong>KinetiqSource</strong><br>Based in Sweden, delivering in the EU.</p>
   <p>Prices and case studies on this page are examples.</p>
 </footer>
 <script src="script.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>

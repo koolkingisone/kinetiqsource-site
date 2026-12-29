@@ -10,3 +10,8 @@ The one-page KinetiqSource site. Plain HTML, CSS and JavaScript, no build step. 
 Prices and case studies on the page are examples, not quotes or client jobs.
 
 To turn on the contact form, set `FORM_ENDPOINT` in `script.js`, remove `hidden` from the form in `index.html`, and add the email address and a short privacy notice.
+
+## The 3D scenes
+
+`scene.js` draws the gearbox, the globe and the load test with three.js (`assets/three.module.min.js`). No build step.
+Example prices are in the `quotes` line of `script.js`. Credits and licences are in `THIRD-PARTY.txt`.
