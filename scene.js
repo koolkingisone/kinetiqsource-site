@@ -1,232 +1,164 @@
-/* 3D story behind the first five screens: a cutaway gearbox, a globe, a load test.
-   All models are drawn by this code. The dotted-sphere layout, the damped motion and the
-   off-centre camera follow ideas from github.com/HasnainIrfan/3d-portfolio (MIT, see THIRD-PARTY.txt). */
+/* The example study in 3D: one camera arm, seen as the page scrolls.
+   Mass, bending and stress come from the same beam formulas as the table. Models are drawn by this code.
+   Damped scroll motion and the off-centre camera follow ideas from github.com/HasnainIrfan/3d-portfolio (MIT, see THIRD-PARTY.txt). */
 import * as T from './assets/three.module.min.js';
-import land from './assets/land.js';
 
-const PI = Math.PI, TAU = PI * 2;
-const stage = document.getElementById('stage'), story = document.getElementById('story'), tags = document.getElementById('tags');
+const PI = Math.PI, stage = document.getElementById('stage'), story = document.getElementById('story'), tags = document.getElementById('tags');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (x, a = 0, b = 1) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-const R = new T.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: true, alpha: true });
-R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
-const S = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 60); cam.position.z = 13;
-
-/* studio light: a room of soft boxes for the metal to reflect */
-{
-  const room = new T.Scene(); room.background = new T.Color(0x8a9296);
-  const panel = (c, i, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
-  panel(0xffffff, 5, 8, 4, 0, 8, 2); panel(0xffffff, 3, 3, 8, -8, 1, 3); panel(0xffffff, 2.2, 2, 8, 8, 2, 4); panel(0x20262a, 1, 14, 6, 0, -7, 0); panel(0x15181a, 1, 3, 8, 3, 0, 9);
-  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(room, .03).texture; pm.dispose();
+/* ---- the part: mm, N, MPa ---- */
+const LEN = 120, LOAD = .35 * 9.81 * 10, U = 1 / 25, SHOWN = 20;      // 1 unit = 25 mm, bending drawn 20 times larger
+function beam(h, tf, tw, E = 68900, G = 26000, rho = 2.7) {
+  const b = 14, hi = h - 2 * tf, solid = hi <= .01, I = (b * h ** 3 - (b - tw) * hi ** 3) / 12, area = b * h - (b - tw) * hi;
+  return { bend: LOAD * LEN ** 3 / (3 * E * I) + LOAD * LEN / (G * (solid ? area * 5 / 6 : tw * mix(h, hi, clamp((14 - tw) / 2)))), mass: area * LEN * rho / 1000 };
 }
-const sun = new T.DirectionalLight(0xffffff, 2.4); sun.position.set(-4, 7, 8); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 22 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
-S.add(sun, new T.HemisphereLight(0xffffff, 0x7d888c, .5));
 
-const metal = (color, roughness = .35, metalness = .85) => new T.MeshStandardMaterial({ color, roughness, metalness, side: T.DoubleSide });
-const M = {
-  shell: metal(0x59656b, .42, .7), steel: metal(0xc9d0d2, .24, .95), dark: metal(0x2c3336, .45, .6), gear: metal(0xaab3b6, .28, .95),
-  copper: metal(0xc9753d, .32, .9), cut: new T.MeshStandardMaterial({ color: 0xe2351c, roughness: .6, side: T.DoubleSide }),
-  ball: new T.MeshStandardMaterial({ color: 0xf0f3f3, roughness: .7 }), dot: new T.MeshStandardMaterial({ color: 0x3a4347, roughness: .7 }), crate: new T.MeshStandardMaterial({ color: 0xc08a4e, roughness: .7 })
-};
+/* ---- renderer and light ---- */
+const R = new T.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: true, alpha: true });
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const S = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 60); cam.position.z = 15.2;
+{
+  const room = new T.Scene(); room.background = new T.Color(0x9ca4a7);
+  const panel = (c, i, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+  panel(0xffffff, 4.5, 9, 4, 0, 8, 1); panel(0xffffff, 2.6, 3, 8, -8, 2, 3); panel(0xffffff, 1.8, 1.6, 8, 8, 2, 3); panel(0x15181a, 1, 14, 6, 0, -7, 0); panel(0x15181a, 1, 2.5, 8, 3, 0, 9);
+  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(room, .04).texture; pm.dispose();
+}
+const sun = new T.DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 8, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 22 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02;
+S.add(sun, new T.HemisphereLight(0xffffff, 0x8d979b, .5));
+const mat = (color, roughness, metalness) => new T.MeshStandardMaterial({ color, roughness, metalness });
+const M = { black: mat(0x2b3033, .5, .25), body: mat(0x545d61, .42, .35), rim: mat(0xb9c0c2, .28, .95), screw: mat(0x7c8589, .32, .95), carbon: mat(0x24282a, .34, .3), glass: new T.MeshPhysicalMaterial({ color: 0x0b1c2b, roughness: .06, metalness: .1, clearcoat: 1 }), coat: new T.MeshPhysicalMaterial({ color: 0x31507a, roughness: .08, metalness: .6, clearcoat: 1 }), red: new T.MeshBasicMaterial({ color: 0xc62a13 }), ink: new T.MeshBasicMaterial({ color: 0x15181a }) };
 const add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 const group = p => { const g = new T.Group(); p.add(g); return g; };
+function block(w, h, d, r = .08, bevel = .03) {          // box with rounded edges
+  const s = new T.Shape(), a = w / 2 - bevel, b = h / 2 - bevel;
+  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, PI / 2, PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, PI, PI * 1.5);
+  return new T.ExtrudeGeometry(s, { depth: d - 2 * bevel, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 8 }).translate(0, 0, -d / 2 + bevel);
+}
+const cyl = (r, h, n = 40, r2 = r) => new T.CylinderGeometry(r2, r, h, n);
+const screw = (p, x, y, z, turn = 0, r = .085) => { const g = group(p); g.position.set(x, y, z); g.rotation.z = turn; add(g, cyl(r, .08, 28), M.screw, 0, .04); add(g, cyl(r * .5, .012, 6), M.black, 0, .081); };
 
-/* ================= 1. gearbox. Built around Y, then tipped so that Y points at the viewer ================= */
-const box = group(S), tip = group(box); tip.rotation.x = PI / 2;
-const wedge = group(tip);                       // the quarter that lifts out
-const L = { cap: group(tip), motor: group(tip), body: group(tip), gears: group(tip), front: group(tip) };
-const W = { cap: group(wedge), motor: group(wedge), body: group(wedge), front: group(wedge) };
-
-// Turn a profile [[radius, height]...] around Y: three quarters stay, one quarter goes on the wedge, cut faces are red.
-function turned(name, profile, mat) {
-  const pts = [...profile, profile[0]].map(p => new T.Vector2(...p)), face = new T.ShapeGeometry(new T.Shape(profile.map(p => new T.Vector2(...p))));
-  // each edge gets its own points, so corners stay sharp
-  const hard = []; for (let i = 0; i < pts.length - 1; i++) hard.push([pts[i], pts[i + 1]]);
-  for (const [to, a, len, seg] of [[L[name], PI, PI * 1.5, 72], [W[name], PI / 2, PI / 2, 24]]) {
-    for (const e of hard) add(to, new T.LatheGeometry(e, seg, a, len), mat);
-    for (const end of [a, a + len]) add(to, face, M.cut).rotation.y = end - PI / 2;
-  }
-}
-// housing with cooling ribs
-{
-  const p = [[1.3, -.95], [1.3, .62], [1.62, .62]]; p.push([1.62, .42]);
-  for (let y = .34; y > -.8; y -= .19) p.push([1.46, y], [1.46, y - .09], [1.58, y - .09], [1.58, y - .19]);
-  p.push([1.58, -.95]); turned('body', p, M.shell);
-}
-turned('cap', [[0, -1.2], [0, -1.08], [.3, -1.08], [.3, -.98], [1.58, -.98], [1.58, -1.12], [1.45, -1.2]], M.shell);
-turned('front', [[.62, .66], [.62, 1.0], [1.35, 1.0], [1.62, .86], [1.62, .66]], M.shell);
-turned('motor', [[.74, -.72], [.74, -.2], [1.28, -.2], [1.28, -.72]], M.steel);
-const ring = (g, r, n, y, make) => { for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU; if (g.skip && a < PI / 2) continue; const o = make(a); o.position.set(r * Math.cos(a), y, -r * Math.sin(a)); o.rotation.y = a; } };
-L.motor.skip = L.front.skip = true;
-for (const y of [-.15, -.77]) { const coil = new T.CapsuleGeometry(.085, .3, 4, 10).rotateZ(PI / 2); ring(L.motor, 1.01, 16, y, () => add(L.motor, coil, M.copper)); }
-const bolt = new T.CylinderGeometry(.075, .075, .08, 6); ring(L.front, 1.2, 12, 1.03, () => add(L.front, bolt, M.steel));
-const rotor = group(L.motor); add(rotor, new T.CylinderGeometry(.68, .68, .56, 48), M.dark, 0, -.46);
-for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, o = add(rotor, new T.BoxGeometry(.05, .5, .26), i % 2 ? M.steel : M.gear, .68 * Math.cos(a), -.46, -.68 * Math.sin(a)); o.rotation.y = a; }
-add(rotor, new T.CylinderGeometry(.13, .13, 1.25, 24), M.steel, 0, -.2);
-
-// gears: 12-tooth sun, three 18-tooth planets, 48-tooth ring
-const MOD = .05, Zs = 12, Zp = 18, Zr = 48, HUB = .75;
-const tooth = (z, k, pts, r = z * MOD / 2, d = 1) => { const c = k * TAU / z, w = TAU / z; for (const [f, h] of [[-.36, -1.15], [-.14, .95], [.14, .95], [.36, -1.15]]) { const q = r + d * h * MOD, a = c + f * w; pts.push(new T.Vector2(q * Math.cos(a), q * Math.sin(a))); } };
-function gear(z, hole, h) {
-  const pts = []; for (let k = 0; k < z; k++) tooth(z, k, pts);
-  const s = new T.Shape(pts); s.holes.push(new T.Path().absarc(0, 0, hole, 0, TAU, true));
-  return new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 1, curveSegments: 20 }).rotateX(-PI / 2);
-}
-const sunG = group(L.gears); add(sunG, gear(Zs, .12, .34), M.steel, 0, .12);
-const carrier = group(L.gears), planets = [0, 1, 2].map(k => {
-  const g = group(carrier); g.position.set(HUB * Math.cos(k * TAU / 3), 0, -HUB * Math.sin(k * TAU / 3));
-  add(g, gear(Zp, .2, .34), M.gear, 0, .12); add(g, new T.CylinderGeometry(.13, .13, .5, 20), M.dark, 0, .3); return g;
-});
-{ const s = new T.Shape(); s.absarc(0, 0, .56, 0, TAU); const h = new T.Path(); h.absarc(0, 0, .2, 0, TAU, true); s.holes.push(h);
-  add(carrier, new T.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, curveSegments: 40 }).rotateX(-PI / 2), M.steel, 0, .62);
-  for (let i = 0; i < 3; i++) { const a = i * TAU / 3, o = add(carrier, new T.BoxGeometry(.62, .08, .3), M.steel, .6 * Math.cos(a), .58, -.6 * Math.sin(a)); o.rotation.y = a; }
-  for (let i = 0; i < 6; i++) { const a = i * TAU / 6; add(carrier, new T.CylinderGeometry(.05, .05, .03, 16), M.dark, .4 * Math.cos(a), 1.135, -.4 * Math.sin(a)); } }
-{ const pts = []; for (let k = 12; k < 48; k++) tooth(Zr, k, pts, undefined, -1);
-  const s = new T.Shape(); s.absarc(0, 0, 1.3, PI / 2, TAU, false); for (const p of pts.reverse()) s.lineTo(p.x, p.y);
-  add(L.gears, new T.ExtrudeGeometry(s, { depth: .34, bevelEnabled: false, curveSegments: 60 }).rotateX(-PI / 2), M.gear, 0, .12);
-  for (const a of [PI / 2, TAU]) add(L.gears, new T.PlaneGeometry(.07, .34), M.cut, 1.268 * Math.cos(a + (a > 4 ? .001 : -.001)), .29, -1.268 * Math.sin(a) + (a > 4 ? -.002 : 0)).rotation.y = a; }
-
-function turn(a) {                              // a = sun gear angle
-  const c = a / 5; sunG.rotation.y = rotor.rotation.y = a; carrier.rotation.y = c;
-  planets.forEach((g, k) => { const t = k * TAU / 3 + c; g.rotation.y = t + PI + (t - a) * Zs / Zp - PI / Zp - c; });
-}
-function openUp(lift, spread) {                 // lift: quarter slides out. spread: parts slide along the axis
-  const k = { cap: -1.75, motor: -1.05, body: 0, gears: .95, front: 1.7 };
-  for (const n in k) { L[n].position.y = k[n] * spread; if (W[n]) W[n].position.y = k[n] * spread; }
-  wedge.position.set(lift * 1.05, lift * .5, -lift * 1.05); wedge.scale.setScalar(Math.max(.001, 1 - ease(lift, 1, 1.7))); wedge.visible = lift < 1.69;
-}
-
-/* ================= 2. globe, seen from above Sweden so that all three origins show ================= */
-const globe = group(S), earth = group(globe), GR = 1.75;
-const at = (lat, lon, r = GR) => { const a = lat * PI / 180, o = lon * PI / 180; return new T.Vector3(r * Math.cos(a) * Math.sin(o), r * Math.sin(a), r * Math.cos(a) * Math.cos(o)); };
-add(earth, new T.SphereGeometry(GR - .015, 64, 48), M.ball).castShadow = false;
-{
-  const dots = new T.InstancedMesh(new T.CylinderGeometry(.017, .021, .05, 6), M.dot, land.length / 2), m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), one = new T.Vector3(1, 1, 1);
-  for (let i = 0; i < land.length; i += 2) { const p = at(land[i + 1] / 10, land[i] / 10); m.compose(p, q.setFromUnitVectors(up, p.clone().normalize()), one); dots.setMatrixAt(i / 2, m); }
-  earth.add(dots);
-}
-const HOME = [59.3, 18], places = [['China', 31, 114], ['Europe', 46, 9], ['US', 40, -88]];
-const pin = (lat, lon, r, m) => { const o = add(earth, new T.SphereGeometry(r, 20, 14), m); o.position.copy(at(lat, lon, GR + .04)); return o; };
-const homePin = pin(...HOME, .085, M.dark);
-const routes = places.map(([, lat, lon]) => {
-  const a = at(lat, lon).normalize(), b = at(...HOME).normalize(), w = a.angleTo(b), pts = [];
-  for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(a.clone().multiplyScalar(Math.sin((1 - t) * w)).addScaledVector(b, Math.sin(t * w)).divideScalar(Math.sin(w)).multiplyScalar(GR + .04 + Math.sin(t * PI) * (.1 + w * .3))); }
-  const c = new T.CatmullRomCurve3(pts), g = new T.TubeGeometry(c, 60, .02, 8), line = add(earth, g, M.cut);
-  return { c, line, full: g.index.count, pin: pin(lat, lon, .085, M.cut), crate: add(earth, new T.BoxGeometry(.13, .13, .13), M.crate) };
-});
-const facing = new T.Quaternion().setFromUnitVectors(at(66, 6).normalize(), new T.Vector3(0, .12, 1).normalize());
-{ // keep Greenwich upright: roll until the direction to the pole points up
-  const n = at(90, 0).applyQuaternion(facing), z = new T.Vector3(0, .12, 1).normalize();
-  facing.premultiply(new T.Quaternion().setFromAxisAngle(z, Math.atan2(n.x, n.y)));
-}
-earth.quaternion.copy(facing);
-
-/* ================= 3. three arms under the same load ================= */
-const test = group(S), LEN = 2.7;
-add(test, new T.BoxGeometry(.32, 3.7, 1.1), M.dark, -1.75, 0, 0);
-const sections = {
-  thin: [[-.2, -.05], [.2, -.05], [.2, .05], [-.2, .05]], solid: [[-.2, -.17], [.2, -.17], [.2, .17], [-.2, .17]],
-  beam: [[-.2, -.17], [.2, -.17], [.2, -.1], [.045, -.1], [.045, .1], [.2, .1], [.2, .17], [-.2, .17], [-.2, .1], [-.045, .1], [-.045, -.1], [-.2, -.1]]
-};
-const arms = [['thin', 1.3, .62, 'Too weak'], ['solid', -.05, .06, 'Strong but heavy'], ['beam', -1.3, .08, 'Strong and light']].map(([k, y, sag, say]) => {
-  const s = new T.Shape(sections[k].map(p => new T.Vector2(...p)));
-  const g = new T.ExtrudeGeometry(s, { depth: LEN, steps: 36, bevelEnabled: false }).rotateY(PI / 2); g.translate(-1.6, 0, 0);
-  const col = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute('color', new T.BufferAttribute(col, 3));
-  const m = new T.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .38, side: T.DoubleSide });
-  const mesh = add(test, g, m, 0, y), load = group(test);
-  add(load, new T.CylinderGeometry(.012, .012, .3, 8), M.dark, 0, -.15); add(load, new T.CylinderGeometry(.17, .2, .26, 32), M.copper, 0, -.4); add(load, new T.TorusGeometry(.05, .014, 8, 20), M.dark, 0, -.25);
-  return { y, sag, say, load, mesh, base: g.attributes.position.array.slice(), h: k === 'thin' ? .05 : .17 };
-});
-const grey = [.62, .68, .7], hot = [.9, .05, .012];
-let lastLoad = -1;
-function press(f) {
-  if (Math.abs(f - lastLoad) < .0005) return; lastLoad = f;
-  for (const a of arms) {
-    const P = a.mesh.geometry.attributes.position, C = a.mesh.geometry.attributes.color;
-    for (let i = 0; i < P.count; i++) {
-      const x = a.base[i * 3], y = a.base[i * 3 + 1], u = clamp((x + 1.6) / LEN), dy = a.sag * f * u * u * (3 - u) / 2, s = a.sag * f * (3 * u - 1.5 * u * u) / LEN;
-      P.setXYZ(i, x + y * s - dy * dy * .25, y - dy, a.base[i * 3 + 2]);
-      const h = clamp((1 - u) * Math.abs(y) / a.h * a.sag * f * 1.9); C.setXYZ(i, mix(grey[0], hot[0], h), mix(grey[1], hot[1], h), mix(grey[2], hot[2], h));
+/* ---- the arm itself: 12-point section swept along its length, coloured by bending stress ---- */
+const NS = 60, grey = [.60, .64, .66], hot = [.62, .03, .01];
+function makeArm(p) {
+  const n = NS * 12 * 6 + 36, g = new T.BufferGeometry(), P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
+  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3));
+  const o = add(p, g, new T.MeshStandardMaterial({ vertexColors: true, metalness: .75, roughness: .36, side: T.DoubleSide })); o.frustumCulled = false;
+  o.shape = (h, tf, tw, bend, heat) => {
+    const H = h / 2, i = Math.max(.001, H - tf), w = tw / 2, b = 7, sec = [[-b, -H], [b, -H], [b, -i], [w, -i], [w, i], [b, i], [b, H], [-b, H], [-b, i], [-w, i], [-w, -i], [-b, -i]];
+    const sag = u => bend * SHOWN * u * u * (3 - u) / 2, slope = u => bend * SHOWN * (3 * u - 1.5 * u * u) / LEN; let k = 0;
+    const put = (u, [z, y], nz, ny, nx = 0) => {
+      const s = slope(u), q = heat * clamp((1 - u) * Math.abs(y) / 4);
+      P[k * 3] = (u * LEN + y * s) * U; P[k * 3 + 1] = (y - sag(u)) * U; P[k * 3 + 2] = z * U; N[k * 3] = nx + ny * s; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz;
+      for (let c = 0; c < 3; c++) C[k * 3 + c] = mix(grey[c], hot[c], q); k++;
+    };
+    for (let e = 0; e < 12; e++) {
+      const a = sec[e], c = sec[(e + 1) % 12], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nz = (c[1] - a[1]) / l, ny = -(c[0] - a[0]) / l;
+      for (let j = 0; j < NS; j++) { const u = j / NS, v = (j + 1) / NS; for (const [t, q] of [[u, a], [v, a], [v, c], [u, a], [v, c], [u, c]]) put(t, q, nz, ny); }
     }
-    P.needsUpdate = C.needsUpdate = true; a.mesh.geometry.computeVertexNormals();
-    a.load.position.set(.95 - (a.sag * f) ** 2 * .2, a.y - a.sag * f * .92 - a.h, 0);
-  }
+    for (const u of [0, 1]) for (const [z, y0, y1] of [[b, -H, -i], [w, -i, i], [b, i, H]]) for (const q of [[-z, y0], [z, y0], [z, y1], [-z, y0], [z, y1], [-z, y1]]) put(u, q, 0, 0, u * 2 - 1);
+    for (const n of ['position', 'normal', 'color']) g.attributes[n].needsUpdate = true;
+    o.tip = -sag(1) * U; o.tilt = -slope(1);
+  };
+  return o;
 }
 
-/* ================= labels that follow the models ================= */
-const label = (text, hot, where) => { const el = document.createElement('span'); el.textContent = text; if (hot) el.className = 'hot'; tags.append(el); return { el, where, v: new T.Vector3() }; };
-const inEarth = (lat, lon) => v => earth.localToWorld(v.copy(at(lat, lon, GR + .1)));
-const placeTags = places.map(([n, la, lo]) => label(n, true, inEarth(la, lo))), homeTag = label('You', false, inEarth(...HOME));
-const armTags = arms.map((a, i) => label(a.say, i === 2, v => test.localToWorld(v.set(-.55, a.y - a.sag * .12 * Math.max(0, lastLoad) + a.h + .04, .2))));
-const partTags = [['Motor', L.motor, -.46], ['Housing', L.body, -.2], ['Gears', L.gears, .3], ['Cover', L.front, .85]].map(([n, g, y]) => label(n, false, v => { g.localToWorld(v.set(0, y, 0)); v.y += 1.75 * box.scale.x; return v; }));
-function put(t, o, above = 1) {
+/* ---- assembly: drone frame tube, clamp, arm, camera ---- */
+function makeCamera(p) {
+  const c = group(p); add(c, cyl(.3, .16), M.black, 0, -.24); add(c, cyl(.31, .03), M.rim, 0, -.17); add(c, cyl(.25, .16), M.body, 0, -.4);
+  const b = group(c); b.position.y = -1.13; b.rotation.y = .5;
+  add(b, block(.16, .95, .5, .07), M.body, -.86, .1); add(b, block(1.8, .15, .5, .06), M.body, 0, .62); add(b, cyl(.2, .12).rotateZ(PI / 2), M.black, -.73, 0);
+  add(b, block(1.36, 1.0, .95, .16, .05), M.black); add(b, block(1.37, .1, .96, .04, .02), M.body, 0, .27);
+  const z = (r, h, m, d, r2) => add(b, cyl(r, h, 56, r2).rotateX(PI / 2), m, .12, -.06, d);
+  z(.4, .3, M.body, .58); z(.42, .05, M.rim, .72); z(.36, .06, M.black, .75); z(.3, .02, M.coat, .785); z(.2, .025, M.glass, .79);
+  add(b, cyl(.085, .05).rotateX(PI / 2), M.glass, -.48, .1, .48); add(b, cyl(.035, .03).rotateX(PI / 2), M.red, .52, .36, .47);
+  return c;
+}
+function makeRig(p, full) {
+  const g = group(p), arm = makeArm(g);
+  if (full) { add(g, cyl(.42, 4.6, 56).rotateX(PI / 2), M.carbon, -.52, .02, -1.3); for (const z of [-1, 1]) add(g, cyl(.445, .1, 56).rotateX(PI / 2), M.rim, -.52, .02, z * .62); }
+  add(g, block(full ? 1.15 : .5, full ? 1.15 : .95, 1.05, .12, .04), M.black, full ? -.5 : -.23, .02);
+  for (const z of [-.33, .33]) if (full) for (const x of [-.8, -.2]) screw(g, x, .59, z);
+  if (full) for (const x of [4.27, 4.57]) screw(g, x, .155, 0, 0, .065);
+  return { g, arm, cam: makeCamera(g) };
+}
+const seat = r => { r.cam.position.set(4.42, r.arm.tip * .93, 0); r.cam.rotation.z = r.arm.tilt * .8; };
+const hero = makeRig(S, true), trio = group(S), close = group(S);
+const rigs = [1.62, 0, -1.62].map(y => { const r = makeRig(trio, false); r.g.position.y = y; r.cam.scale.setScalar(.56); return r; });
+const cut = makeArm(close);
+
+/* ---- dimension line and load arrow for the requirement ---- */
+const dim = group(hero.g), bar = (len, r = .011) => cyl(r, len, 8);
+add(dim, bar(4.8).rotateZ(PI / 2), M.ink, 2.4, 1.0); for (const x of [0, 4.8]) { add(dim, bar(.75), M.ink, x, .72); add(dim, new T.ConeGeometry(.05, .17, 16).rotateZ(x ? -PI / 2 : PI / 2), M.ink, x + (x ? -.085 : .085), 1.0); }
+const force = group(hero.g); add(force, bar(.8, .035), M.red, 4.42, -2.55); add(force, new T.ConeGeometry(.13, .32, 24).rotateX(PI), M.red, 4.42, -3.05);
+for (const g of [dim, force]) g.traverse(o => o.castShadow = o.receiveShadow = false);
+
+/* ---- labels ---- */
+const label = (parts, where, side = 0) => { const el = document.createElement('span'); for (const [t, c] of parts) { const b = document.createElement(c === 'soft' ? 'b' : 'i'); b.style.fontStyle = 'normal'; b.textContent = t; if (c === 'red') b.className = 'red'; el.append(b); } tags.append(el); return { el, where, side, v: new T.Vector3() }; };
+const inside = (g, x, y, z = 0) => v => g.localToWorld(v.set(x, y, z));
+const tLen = label([['120 mm']], inside(hero.g, 2.4, 1.0)), tLoad = label([['34 N ', 'red'], ['(0.35 kg at 10 g)', 'soft']], inside(hero.g, 4.42, -3.25), 1);
+const tRigs = [['China ', '6061-T6', 68900, 2.7], ['Europe ', '6082-T6', 70000, 2.71], ['US ', '6061-T6', 68900, 2.7]].map(([n, a, E, rho], i) => {
+  const b = beam(8, 4, 14, E, 26000, rho); rigs[i].bend = b.bend;
+  return label([[n], [a + '  ', 'soft'], [b.bend.toFixed(2) + ' mm', 'red']], inside(rigs[i].g, 1.95, .22));
+});
+const tCut = label([['', ''], ['', 'soft']], inside(close, 4.8, -.32, 0), 1);
+function put(t, o) {
   t.el.style.opacity = o < .02 ? 0 : o; if (o < .02) return;
-  t.where(t.v).project(cam); const w = t.el.offsetWidth, x = clamp((t.v.x + 1) / 2 * W0 - w / 2, 6, W0 - w - 6), y = (1 - t.v.y) / 2 * H0;
-  t.el.style.transform = `translate(${x}px,${y + (above ? -44 : 14)}px)`;
+  t.where(t.v).project(cam); const w = t.el.offsetWidth, x = clamp((t.v.x + 1) / 2 * W0 - w / 2, 10, W0 - w - 10);
+  t.el.style.transform = `translate(${x.toFixed(1)}px,${((1 - t.v.y) / 2 * H0 + (t.side ? 8 : -30)).toFixed(1)}px)`;
 }
 
-/* ================= film: scroll position p = 0..4 drives everything ================= */
-let W0 = 1, H0 = 1, narrow = false, p = 0, goal = 0, open = 0, angle = 0, last = 0, awake = false, mx = 0, my = 0, tx = 0, ty = 0, clock = 0;
-const steps = [...story.querySelectorAll('.step')]; let mids = [];
+/* ---- scroll position p = 0..3 drives everything ---- */
+let W0 = 1, H0 = 1, narrow = false, p = 0, goal = 0, last = 0, awake = false, seen = false, mx = 0, my = 0, tx = 0, ty = 0, mids = [];
+const steps = [...story.querySelectorAll('.step')];
 function size() {
-  W0 = stage.clientWidth; H0 = stage.clientHeight; narrow = W0 <= 760;
-  R.setPixelRatio(Math.min(devicePixelRatio, narrow ? 2 : 1.75)); R.setSize(W0, H0, false); cam.aspect = W0 / H0;
+  W0 = stage.clientWidth; H0 = stage.clientHeight; narrow = W0 <= 820;
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W0, H0, false); cam.aspect = W0 / H0;
   cam.setViewOffset(W0, H0, narrow ? 0 : -W0 * .22, narrow ? H0 * .2 : 0, W0, H0);
-  mids = steps.map(s => s.offsetTop + s.offsetHeight / 2); mids[0] = 0; track();
+  mids = steps.map(s => s.offsetTop + s.offsetHeight / 2); mids[0] = H0 / 2; track();
 }
 function track() {
-  const y = scrollY - story.offsetTop + H0 / 2; let i = 0; if (scrollY < 4) { goal = 0; return; }
-  const first = H0 / 2; const m = [first, ...mids.slice(1)];
-  while (i < m.length - 2 && y >= m[i + 1]) i++;
-  goal = i + clamp((y - m[i]) / (m[i + 1] - m[i]));
+  const y = scrollY - story.offsetTop + H0 / 2 + 60; let i = 0; if (scrollY < 4) { goal = 0; return; }
+  while (i < mids.length - 2 && y >= mids[i + 1]) i++;
+  goal = i + clamp((y - mids[i]) / (mids[i + 1] - mids[i]));
 }
-// how present model k is around its own step; models hand over halfway between steps
-const show = (k, a = .5) => ease(p, k - a - .14, k - a + .14) * (1 - ease(p, k + a - .14, k + a + .14));
 function frame(now) {
   if (!awake) return;
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; clock += dt;
-  p = still ? Math.round(goal) : p + (goal - p) * (1 - Math.exp(-dt * 7));
-  open = still ? 1 : Math.min(1, open + dt / 1.7); angle += still ? 0 : dt * 1.5;
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  p = still ? Math.round(goal) : Math.abs(goal - p) < .0004 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 8));
   tx += (mx - tx) * Math.min(1, dt * 4); ty += (my - ty) * Math.min(1, dt * 4);
-  const fit = narrow ? Math.min(W0 / H0 * 1.32, .7) : Math.min(1.2, W0 / H0 * .7), swing = still ? 0 : Math.sin(clock * .5) * .07;
+  const fit = narrow ? Math.min(W0 / H0 * 1.12, .62) : Math.min(1, W0 / H0 * .56);
 
-  // gearbox: opens on arrival, comes back in step 3 and slides apart
-  const g0 = 1 - ease(p, .36, .62), g3 = show(3), far = ease(p, 2.55, 3.05) * (1 - ease(p, 3.4, 3.62));
-  box.visible = g0 + g3 > .004;
-  if (box.visible) {
-    turn(angle); openUp(p > 1.5 ? 2 : ease(open, .15, 1) * 1.7, far);
-    box.scale.setScalar(Math.max(.001, fit * (p < 1.5 ? g0 : g3) * mix(1.12, .6, far)));
-    box.rotation.set(mix(.36, .3, far) + ty * .12, mix(-.62, -1.12, far) + tx * .22 + swing, 0);
+  const a = 1 - ease(p, 1.36, 1.6), q = ease(p, .35, .9); hero.g.visible = a > .004;           // steps 0 and 1: the product, then its loads
+  if (hero.g.visible) {
+    const s = fit * a * mix(.86, .8, q); hero.g.scale.setScalar(Math.max(.001, s)); hero.g.rotation.set(mix(.34, .12, q) + ty * .06, mix(-.62, -.3, q) + tx * .12, 0);
+    hero.g.position.set(mix(-1.75, -2.35, q) * s, mix(.62, .85, q) * s, 0);
+    hero.arm.shape(8, 4, 14, 0, 0); seat(hero); dim.visible = force.visible = p > .7;
   }
-  // globe: step 1 draws every route, step 4 keeps one
-  const e1 = show(1), e4 = ease(p, 3.36, 3.62), e = Math.max(e1, e4); globe.visible = e > .004;
-  if (globe.visible) {
-    globe.scale.setScalar(Math.max(.001, fit * e * mix(1.12, 1.22, e4))); globe.rotation.set(ty * .1, tx * .2 + swing, 0);
-    routes.forEach((r, i) => {
-      const grow = p < 2.5 ? ease(p, .45 + i * .06, .78 + i * .06) : 1, on = p < 2.5 || i === 0;
-      r.line.geometry.setDrawRange(0, Math.floor(r.full * grow / 48) * 48); r.line.visible = on; r.pin.visible = on;
-      r.crate.visible = on && grow > .98; const t = still ? .5 : (clock * .22 + i * .33) % 1; r.c.getPointAt(t, r.crate.position); r.crate.lookAt(globe.position); r.crate.scale.setScalar((p > 2.5 ? 1.35 : 1) * ease(t, 0, .12) * (1 - ease(t, .88, 1)) + .001);
-    });
-    homePin.scale.setScalar(1 + (still ? 0 : Math.sin(clock * 3) * .12));
+  const b = ease(p, 1.42, 1.66) * (1 - ease(p, 2.34, 2.56)); trio.visible = b > .004;            // step 2: three origins, same load
+  if (trio.visible) {
+    trio.scale.setScalar(fit * b * .84); trio.position.set(-1.95 * fit * b, .35 * fit, 0); trio.rotation.set(.16 + ty * .05, -.34 + tx * .1, 0);
+    const f = ease(p, 1.66, 1.95); for (const r of rigs) { r.arm.shape(8, 4, 14, r.bend * f, 0); seat(r); }
   }
-  const a = show(2); test.visible = a > .004;
-  if (test.visible) { test.scale.setScalar(Math.max(.001, fit * a)); test.rotation.set(.22 + ty * .08, -.42 + tx * .18, 0); press(ease(p, 1.62, 1.98)); }
-
+  const c = ease(p, 2.4, 2.62), m = ease(p, 2.72, 2.96); close.visible = c > .004;               // step 3: cut section, solid bar becomes I-section
+  if (close.visible) {
+    const h = mix(8, 10, m), tf = mix(4, 1.5, m), tw = mix(14, 2, m), s = fit * c * (narrow ? 1.75 : 2.1), r = beam(h, tf, tw, 70000, 26000, 2.71);
+    close.scale.setScalar(s); close.rotation.set(.3 + ty * .05, -.98 + tx * .08, 0); cut.shape(h, tf, tw, 0, ease(p, 2.5, 2.7) * .95);
+    close.position.set(0, 0, 0); close.updateMatrixWorld(); const v = close.localToWorld(new T.Vector3(3.9, 0, 0)); close.position.set(-v.x, -v.y + .2, -v.z);
+    tCut.el.children[0].textContent = r.mass.toFixed(1) + ' g '; tCut.el.children[1].textContent = 'bends ' + r.bend.toFixed(2) + ' mm';
+  }
   S.updateMatrixWorld();
-  placeTags.forEach((t, i) => put(t, p < 2.5 ? ease(p, .72, .9) * e1 : 0, i !== 1)); put(homeTag, Math.max(ease(p, .72, .9) * e1, ease(p, 3.62, 3.8)));
-  armTags.forEach(t => put(t, ease(p, 1.8, 1.95) * a)); partTags.forEach((t, i) => put(t, ease(p, 2.82, 2.98) * (1 - ease(p, 3.15, 3.35))));
+  const d = ease(p, .75, .92) * (1 - ease(p, 1.2, 1.34)); put(tLen, d); put(tLoad, d);
+  tRigs.forEach(t => put(t, ease(p, 1.78, 1.94) * (1 - ease(p, 2.2, 2.34)))); put(tCut, ease(p, 2.62, 2.74));
   R.render(S, cam);
-  if (still && p === Math.round(goal)) return void (awake = false);
+  if (still || (p === goal && Math.abs(mx - tx) + Math.abs(my - ty) < .004)) return void (awake = false);   // nothing moves: stop drawing
   requestAnimationFrame(frame);
 }
-const wake = () => { if (!awake) { awake = true; last = performance.now(); requestAnimationFrame(frame); } };
-addEventListener('scroll', () => { track(); if (seen) wake(); }, { passive: true });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-let seen = false;
+const wake = () => { if (!awake && seen) { awake = true; last = performance.now(); requestAnimationFrame(frame); } };
+addEventListener('scroll', () => { track(); wake(); }, { passive: true });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !still) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } }, { passive: true });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? wake() : awake = false; }).observe(stage);
-new ResizeObserver(() => { size(); if (seen) wake(); }).observe(stage);
+new ResizeObserver(() => { size(); wake(); }).observe(stage);
 size(); p = goal; stage.classList.add('live');

@@ -1,7 +1,6 @@
 three.js (assets/three.module.min.js): MIT, Copyright 2010-2024 Three.js Authors. https://threejs.org
-Land outline (assets/land.js): dots derived from Natural Earth, public domain, via the world-atlas package (ISC).
 Barlow fonts: SIL Open Font License, see assets/fonts/OFL.txt.
-Ideas for the dotted globe, damped scroll motion and off-centre camera: github.com/HasnainIrfan/3d-portfolio.
+Ideas for the damped scroll motion and off-centre camera: github.com/HasnainIrfan/3d-portfolio.
 No images, text or 3D models from that project are used. Its code licence:
 
 MIT License

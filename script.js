@@ -5,17 +5,6 @@ const FORM_ENDPOINT = '';
 
 const $ = (s, r = document) => r.querySelector(s);
 
-/* ---------- theme ---------- */
-$('#theme').addEventListener('click', () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark';
-  try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode */ }
-});
-
-/* ---------- film button ---------- */
-$('#playfilm').addEventListener('click', e => { e.preventDefault(); const v = $('#demo'); v.scrollIntoView({ block: 'center' }); v.play().catch(() => {}); });
-
 /* ---------- delivered cost by origin ---------- */
 {
   // Example inputs: [origin, unit price, freight per order, inspection per order, duty %]. Replace with real quotes.
@@ -29,53 +18,29 @@ $('#playfilm').addEventListener('click', e => { e.preventDefault(); const v = $(
     const parts = quotes.map(([, p, f, c, d]) => [p, f / n, (p + f / n) * d / 100 + c / n].map(v => v / (1 - REJECTS)));
     const cost = parts.map(q => q[0] + q[1] + q[2]), low = Math.min(...cost), top = Math.max(...cost), k = cost.indexOf(low);
     const next = Math.min(...cost.filter((_, i) => i !== k)), who = quotes[k][0] === 'US' ? 'The US' : quotes[k][0];
-    $('#winner').textContent = next - low < .005 ? 'A tie at this quantity.' : `${who} is cheapest here, by ${eur(next - low)} a part.`;
+    $('#winner').textContent = next - low < .005 ? 'The two cheapest cost the same.' : `${who} is cheapest at ${n.toLocaleString('en-GB')} parts, by ${eur(next - low)} each.`;
     $('#landed').innerHTML = parts.map((q, i) => `<div class="cost${i === k ? ' k' : ''}"><span>${quotes[i][0]}</span><div>${q.map(v => `<i style="width:${v / top * 100}%"></i>`).join('')}</div><b>${eur(cost[i])}</b></div>`).join('');
   }
   $('#qty').addEventListener('input', run); run();
 }
 
-/* ---------- O-ring cutaway: worst-case small cord 2.54 mm in a 2.00 mm groove ---------- */
+/* ---------- cross-sections, drawn to scale: 1 mm = 12 units ---------- */
 {
-  const K = 26, CORD = 2.54, DEPTH = 2.0, slider = $('#gap');
-  function seal() {
-    const gap = +slider.value, room = DEPTH + gap, h = Math.min(CORD, room), squeeze = Math.max(0, 1 - room / CORD);
-    const area = Math.PI * CORD ** 2 / 4, w = h + (area - Math.PI * h * h / 4) / h;
-    const top = 95, floor = top + DEPTH * K, lid = top - gap * K, leak = room >= CORD, ringX = 160 - w * K / 2;
-    $('#seal').innerHTML = `
-      <path d="M0 ${top}H113V${floor}H207V${top}H320V170H0Z" fill="var(--cut)"/>
-      <rect y="18" width="320" height="${lid - 18}" fill="var(--m1)"/>
-      <rect y="${lid}" width="${leak ? 320 : 113}" height="${Math.max(.1, gap * K)}" fill="var(--water)"/>
-      ${`<rect x="113" y="${lid}" width="${leak ? 94 : Math.max(0, ringX + h * K / 2 - 113)}" height="${floor - lid}" fill="var(--water)"/>`}
-      <rect x="${ringX}" y="${floor - h * K}" width="${w * K}" height="${h * K}" rx="${h * K / 2}" fill="var(--edge)" stroke="var(--bg)" stroke-width="1.5"/>
-      <text x="10" y="40" style="font-size:12px;fill:#15181a">Lid</text><text x="10" y="160" style="font-size:12px;fill:#fff">Housing, cut through the groove</text>
-      <text x="160" y="${floor - h * K / 2 + 4}" text-anchor="middle" style="font-size:12px;fill:#fff">O-ring</text>
-      <text x="6" y="12" style="font-size:12px">Water side</text><text x="314" y="12" text-anchor="end" style="font-size:12px">Electronics side</text>`;
-    $('#gapout').textContent = gap.toFixed(2) + ' mm';
-    slider.setAttribute('aria-valuetext', gap.toFixed(2) + ' millimetres');
-    const pc = Math.round(squeeze * 100);
-    $('#verdict').textContent = leak ? 'No contact. Water walks straight in.'
-      : squeeze >= .15 ? `Squeezed ${pc}%. Sealed, with margin.`
-      : `Squeezed only ${pc}%. Below the 15% limit: it may pass a test today and leak after the rubber ages.`;
+  const K = 12, line = (d, w = 1) => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${w}"/>`;
+  const text = (x, y, s, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+  const tick = (x, y) => line(`M${x - 4} ${y + 4}L${x + 4} ${y - 4}`, 1.3);
+  const across = (x1, x2, y, from, s) => line(`M${x1} ${from}V${y + 6}M${x2} ${from}V${y + 6}M${x1 - 6} ${y}H${x2 + 6}`, .8) + tick(x1, y) + tick(x2, y) + text((x1 + x2) / 2, y - 6, s);
+  const up = (y1, y2, x, from, s) => line(`M${from} ${y1}H${x + 6}M${from} ${y2}H${x + 6}M${x} ${y1 - 6}V${y2 + 6}`, .8) + tick(x, y1) + tick(x, y2) + text(x + 12, (y1 + y2) / 2 + 5, s, 'start');
+  function section(cx, cy, h, tf, tw, id, color) {
+    const b = 7 * K, H = h * K / 2, i = H - tf * K, w = tw * K / 2;
+    const d = tw === 14 ? `M${cx - b} ${cy - H}h${2 * b}v${2 * H}h${-2 * b}z` : `M${cx - b} ${cy - H}H${cx + b}V${cy - i}H${cx + w}V${cy + i}H${cx + b}V${cy + H}H${cx - b}V${cy + i}H${cx - w}V${cy - i}H${cx - b}Z`;
+    return `<path d="${d}" fill="url(#${id})" stroke="${color}" stroke-width="2"/>`;
   }
-  slider.addEventListener('input', seal); seal();
-}
-
-/* ---------- storyboard frames, 160 × 100 ---------- */
-{
-  const arrow = (x1, y1, x2, y2, c = 'var(--cut)', w = 2.5) => {
-    const a = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 7 * Math.cos(a + d)} ${y2 - 7 * Math.sin(a + d)}`;
-    return `<path d="M${x1} ${y1}L${x2 - 4 * Math.cos(a)} ${y2 - 4 * Math.sin(a)}" stroke="${c}" stroke-width="${w}"/><path d="M${x2} ${y2}L${p(.45)}L${p(-.45)}Z" fill="${c}"/>`;
-  };
-  const T = (x, y, s, a = 'middle', c = 'var(--ink)') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c}">${s}</text>`;
-  const cog = (x, y, r, n, fill) => { let d = ''; for (let i = 0; i < n * 4; i++) { const a = (i + .5) * Math.PI / (2 * n), q = i % 4 < 2 ? r : r * .84; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(2) + ' ' + (y + q * Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="${fill}"/>`; };
-
-  const F = {
-    b4: () => '<path d="M26 60l22-22h34l-22 22z" fill="var(--m1)"/><path d="M60 60l22-22v18L60 78z" fill="var(--m2)"/><path d="M26 60h34v18H26z" fill="var(--cut)"/>' +
-      '<path d="M92 34l20-20h34l-20 20z" fill="var(--m1)"/><path d="M126 34l20-20v7l-20 20zM126 72l20-20v7l-20 20z" fill="var(--m2)"/><path d="M112 41h14l20-20v31l-20 20h-14z" fill="var(--m3)"/><path d="M92 34h34v7h-13v31h13v7H92v-7h13V41H92z" fill="var(--cut)"/>' + T(43, 92, 'solid') + T(109, 92, 'I-section'),
-    g3: () => '<path d="M34 72L142 24v24z" fill="var(--cut)" opacity=".35"/><g transform="rotate(-20 34 72)"><path d="M34 66h112v12H34z" fill="var(--m1)"/></g>' + cog(34, 72, 21, 12, 'var(--m3)') + '<circle cx="34" cy="72" r="6" fill="var(--edge)"/>' + '<path d="M148 22q6 14 0 28" fill="none" stroke="var(--cut)" stroke-width="2.500"/>' + T(118, 70, '2.0 mm wobble') + T(118, 81, 'or 0.8 mm'),
-  };
-  document.querySelectorAll('[data-draw]').forEach(s => { s.innerHTML = F[s.dataset.draw](); });
+  const hatch = (id, c) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="${c}" stroke-width="1.4"/></pattern>`;
+  const cx = 94, cy = 80;
+  $('#draw1').innerHTML = `<defs>${hatch('h1', '#434c50')}</defs>` + section(cx, cy, 8, 4, 14, 'h1', '#15181a') + across(cx - 84, cx + 84, 180, cy + 52, '14') + up(cy - 48, cy + 48, cx + 108, cx + 88, '8');
+  $('#draw2').innerHTML = `<defs>${hatch('h2', '#c62a13')}</defs>` + section(cx, cy, 10, 1.5, 2, 'h2', '#c62a13') + across(cx - 84, cx + 84, 180, cy + 64, '14') + up(cy - 60, cy + 60, cx + 142, cx + 88, '10')
+    + up(cy - 60, cy - 42, cx + 104, cx + 88, '1.5') + line(`M${cx - 60} ${cy}H${cx - 12}M${cx + 12} ${cy}H${cx + 46}`, .8) + tick(cx - 12, cy) + tick(cx + 12, cy) + text(cx + 52, cy + 5, '2', 'start');
 }
 
 /* ---------- contact form ---------- */

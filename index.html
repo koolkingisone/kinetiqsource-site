@@ -2,111 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KinetiqSource | Where should your part be made?</title>
-<meta name="description" content="We compare makers in China, Europe and the US on cost and performance, and show you the answer in a 60-second 3D film. Then we source the part and deliver it in the EU.">
+<title>KinetiqSource | Feasibility studies for sourced mechanical parts</title>
+<meta name="description" content="KinetiqSource compares suppliers of mechanical parts in China, Europe and the US on material, strength and delivered cost, and explains the result in a 60-second 3D film.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Where should your part be made?">
-<meta property="og:description" content="China, Europe or the US: compared on cost and performance, shown in a 60-second 3D film.">
+<link rel="canonical" href="https://kinetiqsource.se/">
+<meta property="og:url" content="https://kinetiqsource.se/">
+<meta property="og:image" content="https://kinetiqsource.se/assets/share.jpg">
+<meta property="og:title" content="Compare suppliers before you commit to one">
+<meta property="og:description" content="Feasibility studies for mechanical parts from China, Europe and the US.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
 <header class="top">
-  <a class="brand" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor"/><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="var(--cut)"/></svg>KinetiqSource</a>
-  <nav aria-label="Main">
-    <a href="#search">What we do</a><a href="#film">The film</a><a href="#cost">Cost</a><a href="#examples">Examples</a>
-  </nav>
-  <button id="theme" type="button" aria-label="Switch between light and dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-  <a class="btn small" href="#contact">Request a check</a>
+  <a class="brand" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor"/><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="var(--red)"/></svg>KinetiqSource</a>
+  <nav aria-label="Main"><a href="#example">Example study</a><a href="#film">Film</a><a href="#service">Service</a><a href="#contact">Contact</a></nav>
 </header>
 
 <main id="main">
 <div class="story" id="story">
   <div class="stage" id="stage" aria-hidden="true">
-    <img id="still" src="assets/hero.webp" alt="" width="1200" height="1200">
+    <img id="still" src="assets/hero.webp" alt="" width="1000" height="1000">
     <canvas id="scene"></canvas>
     <div id="tags"></div>
   </div>
-
-  <section class="step first">
-    <div class="say">
-      <h1>Where should your part be made?</h1>
-      <p>We compare makers in China, Europe and the US on cost and performance. You get the answer as a 60-second 3D film.</p>
-      <p class="acts"><a class="btn" href="#film">Watch a film</a><a class="more" href="#search">See how it works</a></p>
-    </div>
-  </section>
-  <section class="step" id="search"><div class="say">
-    <h2>We search the world for it</h2>
-    <p>You tell us the part. We find who can make it.</p>
+  <section class="step first"><div class="say">
+    <h1>Compare suppliers before you commit to one</h1>
+    <p>KinetiqSource studies mechanical parts from China, Europe and the US. We check material, strength and delivered cost, then explain the result in a 60-second 3D film.</p>
+    <p class="acts"><a class="btn" href="#example">See an example study</a><a href="#film">Watch the film</a></p>
   </div></section>
-  <section class="step" id="test"><div class="say">
-    <h2>We see which one holds up</h2>
-    <p>Same load, different makers. The weak one shows itself.</p>
-    <p class="note">Illustration, not test data.</p>
+  <section class="step" id="example"><div class="say">
+    <p class="kind">Example study: camera arm for an inspection drone</p>
+    <h2>The arm must carry a 0.35 kg camera through a 10 g shock</h2>
+    <p>It may bend 0.50 mm at the tip, and every gram costs flight time.</p>
   </div></section>
-  <section class="step" id="show"><div class="say">
-    <h2>We open it up so you can see why</h2>
-    <p>A short 3D film instead of a 40-page PDF.</p>
+  <section class="step" id="compare"><div class="say">
+    <h2>All three suppliers’ materials pass</h2>
+    <p>China and the US usually offer 6061-T6, Europe 6082-T6. The arm bends about half a millimetre in each.</p>
+    <p class="note">Bending is drawn 20 times larger than real.</p>
   </div></section>
-  <section class="step" id="deliver"><div class="say">
-    <h2>We source it and bring it to you</h2>
-    <p>Samples first, then production, delivered in the EU.</p>
+  <section class="step" id="shape"><div class="say">
+    <h2>The shape matters more than the country</h2>
+    <p>The middle of the bar carries almost no load. Removing it halves the weight, and 2 mm of extra height makes the arm 34% stiffer.</p>
+    <p class="note">Red shows where bending stress is highest.</p>
   </div></section>
 </div>
 
+<section class="band" id="study">
+  <h2>Camera arm: the study on one page</h2>
+  <p class="note top-note">We made this study to show our method. It is not a client project, and the supplier prices are examples.</p>
+
+  <div class="row"><h3>Drawing</h3><div>
+    <div class="draws"><figure><svg id="draw1" viewBox="0 0 270 210" role="img" aria-label="Solid bar, 14 by 8 mm"></svg><figcaption>Original: solid bar</figcaption></figure>
+    <figure><svg id="draw2" viewBox="0 0 270 210" role="img" aria-label="I-section, 14 by 10 mm, flanges 1.5 mm, web 2 mm"></svg><figcaption>Proposed: I-section</figcaption></figure></div>
+    <p class="note">Cross-sections to the same scale, in mm. The arm is 120 mm long.</p>
+  </div></div>
+
+  <div class="row"><h3>Material and strength</h3><div>
+    <table>
+      <thead><tr><th>Option</th><th>Mass</th><th>Tip bending</th><th>Peak stress</th><th>Yield limit</th></tr></thead>
+      <tbody>
+        <tr><td>China<span>6061-T6, solid</span></td><td>36.3 g</td><td>0.48 mm</td><td>28 MPa</td><td>240 MPa</td></tr>
+        <tr><td>Europe<span>6082-T6, solid</span></td><td>36.4 g</td><td>0.47 mm</td><td>28 MPa</td><td>250 MPa</td></tr>
+        <tr><td>US<span>6061-T6, solid</span></td><td>36.3 g</td><td>0.48 mm</td><td>28 MPa</td><td>240 MPa</td></tr>
+        <tr class="pick"><td>Proposed<span>6082-T6, I-section</span></td><td>18.2 g</td><td>0.35 mm</td><td>25 MPa</td><td>250 MPa</td></tr>
+      </tbody></table>
+    <p>Stiffness decides this part, not strength. Peak stress is about a tenth of the yield limit in every case.</p>
+  </div></div>
+
+  <div class="row"><h3>Delivered cost</h3><div>
+    <div class="ins"><label for="qty"><span>Order quantity</span><output id="qtyout" for="qty"></output></label>
+    <input id="qty" type="range" min="0" max="100" value="23"></div>
+    <div id="landed"></div>
+    <ul class="key"><li>Part</li><li>Freight</li><li>Duty and inspection</li></ul>
+    <p id="winner" role="status"></p>
+    <p class="note">Example prices for the solid arm, in euro per good part, delivered to the EU. Assumes 6% duty on the Chinese part and 2% rejects everywhere.</p>
+  </div></div>
+
+  <div class="row"><h3>Recommendation</h3><div class="advice">
+    <p>Change the arm to the I-section. Order the first 50 in Europe, and ask China for a new quote once an order passes about 190 parts.</p>
+  </div></div>
+
+  <div class="row"><h3>Still to confirm</h3><div>
+    <ul class="plain"><li>New supplier quotes for the I-section, which takes more machining</li><li>Vibration and fatigue over the arm’s life</li><li>The screw joint at the drone frame</li><li>Material certificates and a measured sample from each supplier</li></ul>
+    <details><summary>Method and sources</summary>
+      <p>Hand calculation of a cantilever, 120 mm long, with a 34.3 N tip load (0.35 kg at 10 g). Bending and shear are included, joint flexibility is not. Not a finite element analysis or a physical test.</p>
+      <p>Minimum yield limits follow EN 755-2, as listed by Righton Blackburns for <a href="https://www.rightonblackburns.co.uk/datasheets/view/Righton-Blackburns-Ltd_Aluminium-Alloy-6061-T6-Extrusions_145.pdf">6061-T6</a> and <a href="https://www.rightonblackburns.co.uk/datasheets/render/Righton-Blackburns-Ltd_Aluminium-Alloy-6082-T6-Bar-Extrusions_338">6082-T6</a>. A supplier may certify to another standard.</p>
+    </details>
+  </div></div>
+</section>
+
 <section id="film" class="band film">
-  <video id="demo" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" src="assets/demo.mp4" aria-label="60-second demo: one drone arm, three countries of origin, compared by stiffness and delivered cost"></video>
+  <video id="demo" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" src="assets/demo.mp4" aria-label="60-second film of the camera arm study"></video>
   <div>
-    <h2>This is what you get</h2>
-    <p class="lead">One part. Three countries. One clear answer in 60 seconds.</p>
-    <a class="btn white" id="playfilm" href="assets/demo.mp4">Play the film</a>
-    <p class="fine">Demo with a made-up design. Prices are examples, not quotes, and the bending values are simplified calculations.</p>
+    <h2>The same study as a 60-second film</h2>
+    <p>Buyers, engineers and managers rarely read the same report. A short cutaway film gives all of them the result and the reason behind it.</p>
+    <p class="note">The film uses the example prices above and shows the new shape in 6061-T6, so its figures differ slightly (18.1 g, 0.36 mm).</p>
   </div>
 </section>
 
-<section id="cost" class="band">
-  <h2>The cheapest country changes with quantity</h2>
-  <div class="ins"><label for="qty"><span>Drag to change your order</span><output id="qtyout" for="qty"></output></label>
-  <input id="qty" type="range" min="0" max="100" value="22"></div>
-  <div id="landed"></div>
-  <ul class="key"><li>Part</li><li>Freight</li><li>Duty and inspection</li></ul>
-  <p id="winner" role="status"></p>
-  <p class="note">Cost per part, delivered. Example prices, made up to show the method. They are not quotes.</p>
+<section id="service" class="band">
+  <h2>What we do for you</h2>
+  <ol class="jobs">
+    <li><h3>Requirement</h3><p>We agree with your team what the part must do, how many you need and what it may cost.</p></li>
+    <li><h3>Comparison</h3><p>We look for suppliers in China, Europe and the US, and compare material, strength and delivered cost.</p></li>
+    <li><h3>Result</h3><p>You get a recommendation, the numbers behind it and the 3D film.</p></li>
+    <li><h3>Supply</h3><p>If you go ahead, we arrange samples, production and delivery in the EU.</p></li>
+  </ol>
 </section>
 
-<section id="examples" class="band steel">
-  <h2>What a check can find</h2>
-  <div class="finds">
-    <article class="wide">
-      <div class="show"><svg id="seal" viewBox="0 0 320 170" role="img" aria-label="Cutaway of a rubber seal in its groove"></svg>
-      <label for="gap"><span>Open the lid gap</span><output id="gapout" for="gap"></output></label>
-      <input id="gap" type="range" min="0" max="0.6" step="0.01" value="0.05"></div>
-      <div><h3>Will this seal leak?</h3><p id="verdict" role="status"></p></div>
-    </article>
-    <article>
-      <svg data-draw="b4" viewBox="0 0 160 100" role="img" aria-label="A solid arm next to an I-shaped arm"></svg>
-      <h3>Same arm, half the weight</h3>
-      <p class="big">48% lighter<br>39% stiffer</p>
-      <p>Better alloy, smarter shape.</p>
-    </article>
-    <article>
-      <svg data-draw="g3" viewBox="0 0 160 100" role="img" aria-label="A gear with an arm that wobbles at the tip"></svg>
-      <h3>Same gearbox, tighter gears</h3>
-      <p class="big">2.0 mm wobble<br>down to 0.8 mm</p>
-      <p>Calculated at the arm tip.</p>
-    </article>
-  </div>
-  <p class="note">Worked examples from hand calculations. Not client jobs, FEA results or test data.</p>
-</section>
-
-<section id="contact" class="band red">
-  <p class="aim">Our aim: the right part, from the right country, the first time.</p>
-  <div class="ask-us">
-    <h2>Request a feasibility check</h2>
+<section id="contact" class="band contact">
+  <div>
+    <h2>Have a part in mind?</h2>
+    <p>Our aim is that you buy the right part the first time, wherever it is made.</p>
     <p><strong>Requests open soon.</strong> We are setting up our inbox.</p>
     <!-- When the mailbox works: put the email link here and remove "hidden" from the form below. -->
   </div>
@@ -119,19 +128,15 @@
     </div>
     <p><label for="f-part">What is the part, and what must it survive?</label><textarea id="f-part" name="requirement" rows="5" required></textarea></p>
     <p class="hp" aria-hidden="true"><label for="f-site">Leave this empty</label><input id="f-site" name="_gotcha" tabindex="-1" autocomplete="off"></p>
-    <button class="btn white" type="submit">Request a check</button>
+    <button class="btn" type="submit">Send request</button>
     <p id="status" role="status"></p>
     <textarea id="copytext" rows="7" readonly hidden aria-label="Your request as text"></textarea>
     <button id="copy" type="button" hidden>Copy request</button>
-    <p class="fine">We use these details only to answer your request.</p>
+    <p class="note">We use these details only to answer your request.</p>
   </form>
 </section>
 </main>
-
-<footer class="band">
-  <p><strong>KinetiqSource</strong><br>Based in Sweden, delivering in the EU.</p>
-  <p>Prices and case studies on this page are examples.</p>
-</footer>
+<footer class="band"><p><strong>KinetiqSource</strong></p><p>Based in Sweden. Delivering in the EU.</p></footer>
 <script src="script.js"></script>
 <script type="module" src="scene.js"></script>
 </body>
