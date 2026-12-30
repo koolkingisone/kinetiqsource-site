@@ -1,6 +1,6 @@
 # KinetiqSource site source
 
-`npm install`, then `npm run build`. Copy everything in `dist/` to the root of the site and delete old files in `app/`.
+`npm install`, then `npm run build` (it also writes the page text into the HTML, see `tools/prerender.mjs`). Copy everything in `dist/` to the root of the site and delete old files in `app/`.
 
 - `index.html`, `src/App.jsx`: start page. `workflows.html`, `src/Workflows.jsx`: AI workflows page.
 - `src/gearbox.js`, `src/pump.js`: one file per demo machine (parts, limits, story, telemetry). `src/viewer.js` draws either one.
