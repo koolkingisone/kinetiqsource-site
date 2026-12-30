@@ -24,3 +24,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Start page (index.html, built from source/)
+three.js, React, Recharts, Tailwind CSS: MIT licence. Lucide icons: ISC licence.
+Schibsted Grotesk: Copyright 2023 The Schibsted-Grotesk Project Authors. IBM Plex Mono: Copyright 2017 IBM Corp.
+Both fonts: SIL Open Font License 1.1, https://openfontlicense.org
