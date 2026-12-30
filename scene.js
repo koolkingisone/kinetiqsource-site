@@ -140,18 +140,18 @@ function frame(now) {
   const b = ease(p, 1.42, 1.66) * (1 - ease(p, 2.34, 2.56)); trio.visible = b > .004;            // step 2: three origins, same load
   if (trio.visible) {
     trio.scale.setScalar(fit * b * .84); trio.position.set(-1.95 * fit * b, .35 * fit, 0); trio.rotation.set(.16 + ty * .05, -.34 + tx * .1, 0);
-    const f = ease(p, 1.66, 1.95); for (const r of rigs) { r.arm.shape(8, 4, 14, r.bend * f, 0); seat(r); }
+    const f = ease(p, 1.62, 1.85); for (const r of rigs) { r.arm.shape(8, 4, 14, r.bend * f, 0); seat(r); }
   }
-  const c = ease(p, 2.4, 2.62), m = ease(p, 2.72, 2.96); close.visible = c > .004;               // step 3: cut section, solid bar becomes I-section
+  const c = ease(p, 2.4, 2.62), m = ease(p, 2.64, 2.84); close.visible = c > .004;               // step 3: cut section, solid bar becomes I-section
   if (close.visible) {
     const h = mix(8, 10, m), tf = mix(4, 1.5, m), tw = mix(14, 2, m), s = fit * c * (narrow ? 1.75 : 2.1), r = beam(h, tf, tw, 70000, 26000, 2.71);
-    close.scale.setScalar(s); close.rotation.set(.3 + ty * .05, -.98 + tx * .08, 0); cut.shape(h, tf, tw, 0, ease(p, 2.5, 2.7) * .95);
+    close.scale.setScalar(s); close.rotation.set(.3 + ty * .05, -.98 + tx * .08, 0); cut.shape(h, tf, tw, 0, ease(p, 2.46, 2.6) * .95);
     close.position.set(0, 0, 0); close.updateMatrixWorld(); const v = close.localToWorld(new T.Vector3(3.9, 0, 0)); close.position.set(-v.x, -v.y + .2, -v.z);
     tCut.el.children[0].textContent = r.mass.toFixed(1) + ' g '; tCut.el.children[1].textContent = 'bends ' + r.bend.toFixed(2) + ' mm';
   }
   S.updateMatrixWorld();
-  const d = ease(p, .75, .92) * (1 - ease(p, 1.2, 1.34)); put(tLen, d); put(tLoad, d);
-  tRigs.forEach(t => put(t, ease(p, 1.78, 1.94) * (1 - ease(p, 2.2, 2.34)))); put(tCut, ease(p, 2.62, 2.74));
+  const d = ease(p, .72, .86) * (1 - ease(p, 1.2, 1.34)); put(tLen, d); put(tLoad, d);
+  tRigs.forEach(t => put(t, ease(p, 1.7, 1.86) * (1 - ease(p, 2.2, 2.34)))); put(tCut, ease(p, 2.56, 2.66));
   R.render(S, cam);
   if (still || (p === goal && Math.abs(mx - tx) + Math.abs(my - ty) < .004)) return void (awake = false);   // nothing moves: stop drawing
   requestAnimationFrame(frame);
