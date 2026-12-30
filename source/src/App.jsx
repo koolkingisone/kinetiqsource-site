@@ -1,16 +1,7 @@
 import { useState } from 'react'
-import { ArrowRight, MapPin, FileLock2, ReceiptText } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Showcase from './Showcase.jsx'
-import Booking, { EMAIL } from './Booking.jsx'
-
-function Brand() {
-  return (
-    <a href="#top" className="flex items-center gap-2.5 text-[18px] font-semibold text-white">
-      <svg viewBox="0 0 32 32" className="w-6" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor" /><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="#2563eb" /></svg>
-      KinetiqSource
-    </a>
-  )
-}
+import Layout from './Layout.jsx'
 
 // Small drawings for the pipeline cards.
 const ART = {
@@ -56,18 +47,7 @@ const PACKAGES = [
 export default function App() {
   const [book, setBook] = useState(null) // null or the preselected package
   return (
-    <div id="top">
-      <header className="sticky top-0 z-30 border-b border-rule bg-slate0 wrap">
-        <div className="flex h-15 items-center gap-7">
-          <Brand />
-          <nav aria-label="Main" className="ml-auto hidden gap-7 text-[15px] text-[#c5d0db] md:flex">
-            {[['#demo', 'Demo'], ['#pipeline', 'Pipeline'], ['#packages', 'Packages']].map(([h, t]) => <a key={h} href={h} className="py-3 hover:text-white">{t}</a>)}
-          </nav>
-          <button onClick={() => setBook('')} className="tool ml-auto border border-[#4a5a6c] text-white md:ml-0">Book an audit</button>
-        </div>
-      </header>
-
-      <main>
+    <Layout page="home" book={book} setBook={setBook}>
         <section className="bg-slate0 pt-8 pb-14 text-white wrap md:pt-10">
           <div className="grid items-end gap-x-12 gap-y-5 lg:grid-cols-[1.35fr_1fr]">
             <h1 className="text-[clamp(2rem,3.7vw,3.25rem)] leading-[1.06] tracking-[-.022em]">Turn Static CAD into Automated Workflows &amp; Live Monitoring.</h1>
@@ -96,6 +76,13 @@ export default function App() {
           </ol>
         </section>
 
+        <section className="bg-slate0 py-14 text-white wrap">
+          <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+            <h2 className="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2rem)] leading-tight">See the AI workflows run on a pump, step by step</h2>
+            <a href="/workflows.html" className="btn bg-safety text-white hover:bg-[#1d4fd0]">Watch the AI workflows<ArrowRight size={18} aria-hidden="true" /></a>
+          </div>
+        </section>
+
         <section id="packages" className="bg-white py-16 wrap md:py-24">
           <h2 className="text-[clamp(1.7rem,2.8vw,2.4rem)] leading-tight tracking-[-.015em]">Start with one assembly</h2>
           <p className="mt-3 max-w-[60ch] text-soft">Each package stands on its own. You can stop after any of them and keep what was built.</p>
@@ -115,22 +102,7 @@ export default function App() {
             ))}
           </div>
         </section>
-      </main>
 
-      <footer id="contact" className="bg-slate0 pt-16 pb-10 text-white wrap">
-        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <div>
-            <h2 className="max-w-[22ch] text-[clamp(1.7rem,2.8vw,2.4rem)] leading-tight tracking-[-.015em]">Bring one assembly to a 15-minute audit</h2>
-            <p className="mt-3 max-w-[56ch] text-[#c5d0db]">We look at the machine, name one task worth automating, and tell you if we are not the right fit. No CAD files are needed for the first call.</p>
-          </div>
-          <div className="lg:justify-self-end"><button onClick={() => setBook('')} className="btn bg-safety text-white hover:bg-[#1d4fd0]">Book a 15-Min Audit</button><p className="mt-3 text-[15px] text-mute">or write to <a className="text-white underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a></p></div>
-        </div>
-        <ul className="mt-12 flex flex-wrap gap-x-9 gap-y-3 border-t border-rule pt-6 text-[15px]">
-          {[[MapPin, 'Based in Sweden'], [FileLock2, 'NDA-ready for proprietary CAD & sensor data'], [ReceiptText, 'F-skatt ready']].map(([I, t]) => <li key={t} className="flex items-center gap-2.5"><I size={18} className="text-sky1" aria-hidden="true" />{t}</li>)}
-        </ul>
-        <p className="mt-6 text-[14px] text-mute">© 2026 KinetiqSource. The gearbox, the check run and the sensor values on this page are a demonstration, not a customer project. <a className="text-white underline underline-offset-4" href="/privacy.html">Privacy</a></p>
-      </footer>
-      <Booking open={book !== null} pick={book} onClose={() => setBook(null)} packages={PACKAGES.map((p) => p.name)} />
-    </div>
+    </Layout>
   )
 }

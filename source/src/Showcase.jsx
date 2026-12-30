@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Scan, Grid3x3, SquareSplitVertical, Play, Pause, RotateCw, Plus, Minus, Maximize, Tag } from 'lucide-react'
+import { Box, Droplets, Scan, Grid3x3, SquareSplitVertical, Play, Pause, RotateCw, Plus, Minus, Maximize, Tag } from 'lucide-react'
 import { Viewer, massedBom } from './viewer.js'
-import { VARIANTS } from './engineering.js'
+import gearbox from './gearbox.js'
 import Inspect from './Inspect.jsx'
 import Automate from './Automate.jsx'
 import Monitor from './Monitor.jsx'
@@ -14,13 +14,20 @@ const TABS = [
 const VIEWS = [
   { id: 'solid', name: 'Solid', long: 'Solid shaded', Icon: Box },
   { id: 'section', name: 'Section', long: 'Section through the housing', Icon: SquareSplitVertical },
+  { id: 'flow', name: 'Flow', long: 'Section across the impeller, with water', Icon: Droplets },
   { id: 'xray', name: 'X-ray', long: 'X-ray, translucent housing', Icon: Scan },
   { id: 'wire', name: 'Edges', long: 'Wireframe, engineering edges', Icon: Grid3x3 },
+]
+// The second model is loaded when it is first opened.
+const MACHINES = [
+  { id: 'gearbox', name: 'Conveyor gearbox', load: async () => gearbox },
+  { id: 'pump', name: 'Process pump', load: async () => (await import('./pump.js')).default },
 ]
 const COLS = { visualize: 'lg:grid-cols-[minmax(0,1fr)_400px]', automate: 'lg:grid-cols-2', monitor: 'lg:grid-cols-[minmax(0,.72fr)_minmax(0,1fr)]' }
 
 export default function Showcase() {
   const host = useRef(), layer = useRef(), viewer = useRef()
+  const [asm, setAsm] = useState(gearbox), [loading, setLoading] = useState(null)
   const [failed, setFailed] = useState(false)
   const [tab, setTab] = useState('visualize')
   const [view, setView] = useState('section')
@@ -33,17 +40,25 @@ export default function Showcase() {
   const [highlight, setHighlight] = useState(null)
   const [fault, setFault] = useState(0)
   const [zoomReady, setZoomReady] = useState(false)
-  const items = useMemo(() => massedBom(variant), [variant])
+  const items = useMemo(() => massedBom(asm, variant), [asm, variant])
 
   useEffect(() => {
-    try { viewer.current = new Viewer(host.current, layer.current, { select: setSelected, explode: setExplode, zoomReady: setZoomReady }) } catch (e) { console.error(e); setFailed(true) }
+    try { viewer.current = new Viewer(host.current, layer.current, asm, { select: setSelected, explode: setExplode, zoomReady: setZoomReady }) } catch (e) { console.error(e); setFailed(true) }
     return () => { viewer.current?.dispose(); viewer.current = null }
-  }, [])
+  }, [asm])
   useEffect(() => {
     viewer.current?.set({ tab, view, playing: playing && tab === 'visualize', notes, variant, fault: tab === 'monitor' ? fault : 0,
       selected: tab === 'visualize' ? selected : null, explode: tab === 'visualize' ? explode : 0, rotate: tab === 'monitor' || (rotate && tab === 'visualize'), highlight: tab === 'automate' ? highlight : null })
-  }, [tab, view, selected, explode, playing, rotate, notes, variant, highlight, fault])
+  }, [asm, tab, view, selected, explode, playing, rotate, notes, variant, highlight, fault])
 
+  const pick = async (m) => {
+    if (m.id === asm.id || loading) return
+    setLoading(m.id)
+    try {
+      const next = await m.load()
+      setPlaying(false); setSelected(null); setExplode(0); setVariant('base'); setHighlight(null); setFault(0); if (!next.views.includes(view)) setView('section'); setAsm(next)
+    } catch (e) { console.error(e) } finally { setLoading(null) }
+  }
   const go = (id) => {
     if (id === tab) return
     setPlaying(false); setSelected(null); setTab(id)
@@ -63,8 +78,17 @@ export default function Showcase() {
   return (
     <section id="demo" aria-label="Interactive demo" className="mt-8 scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6">
-        <h2 className="text-[19px]">One assembly, three capabilities</h2>
-        <p className="text-[14px] text-mute">Conveyor drive, 1.5 kW, ratio 11.92. Demo model with simulated data.</p>
+        <h2 className="text-[19px]">Two machines, three capabilities</h2>
+        <p className="text-[14px] text-mute">{asm.line} Demo model with simulated data.</p>
+      </div>
+      <div role="radiogroup" aria-label="Machine" className="mb-3 grid grid-cols-2 gap-2 sm:flex">
+        {MACHINES.map((m) => (
+          <button key={m.id} role="radio" aria-checked={asm.id === m.id} onClick={() => pick(m)}
+            className={`flex min-h-13 items-center gap-3 rounded-lg border px-3 text-left text-[15px] font-semibold transition-colors sm:min-w-[230px] ${asm.id === m.id ? 'border-safety bg-[#14233f] text-white' : 'border-rule bg-panel text-[#c5d0db] hover:border-[#4a5a6c] hover:text-white'}`}>
+            <svg viewBox="0 0 44 32" className="w-11 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{ICON[m.id]}</svg>
+            {loading === m.id ? 'Loading' : m.name}
+          </button>
+        ))}
       </div>
       <div className="overflow-hidden rounded-lg border border-rule bg-panel">
         <div role="tablist" aria-label="Pipeline stage" onKeyDown={keys} className="grid grid-cols-3 border-b border-rule">
@@ -83,9 +107,9 @@ export default function Showcase() {
             <div className="relative flex flex-wrap items-center gap-1 border-b border-rule p-1.5">
               {tab !== 'monitor' ? (
                 <div role="radiogroup" aria-label="Display style" className="flex gap-1 max-sm:w-full">
-                  {VIEWS.map(({ id, name, long, Icon }) => <button key={id} role="radio" aria-checked={view === id} title={long} aria-label={long} onClick={() => setView(id)} className="tool max-sm:flex-1 max-sm:px-1"><Icon size={16} className="max-sm:hidden" aria-hidden="true" />{name}</button>)}
+                  {VIEWS.filter((q) => asm.views.includes(q.id)).map(({ id, name, long, Icon }) => <button key={id} role="radio" aria-checked={view === id} title={long} aria-label={long} onClick={() => setView(id)} className="tool max-sm:flex-1 max-sm:px-1"><Icon size={16} className="max-sm:hidden" aria-hidden="true" />{name}</button>)}
                 </div>
-              ) : <MachineState fault={fault} />}
+              ) : <MachineState fault={fault} names={asm.telemetry.states} />}
               <div className="ml-auto flex gap-0.5 max-sm:absolute max-sm:top-full max-sm:right-1 max-sm:z-10 max-sm:pt-1">
                 {tab === 'visualize' && <button className="tool px-2.5" aria-pressed={notes} title="Speed and torque labels" aria-label="Speed and torque labels" onClick={() => setNotes(!notes)}><Tag size={16} /></button>}
                 <button className="tool px-2.5" title="Zoom in" aria-label="Zoom in" onClick={() => v?.zoom(0.78)}><Plus size={17} /></button>
@@ -108,15 +132,15 @@ export default function Showcase() {
                     <output className="w-11 text-right text-white tabular-nums">{Math.round(explode * 100)}%</output></label>
                 </div>
               )}
-              {tab === 'automate' && <p className="py-2 text-[14px] text-[#c5d0db]">{variant === 'base' ? 'Released design: output shaft Ø40, bearings 6208.' : variant === 'change' ? 'Design change: output shaft Ø50, bearings 6210, shoulder Ø68.' : 'Design change with fix: shoulder relieved to Ø62 beside gear z71.'}</p>}
-              {tab === 'monitor' && <p className="py-2 text-[14px] text-[#c5d0db]">Shafts are shown 60 times slower than real speed.</p>}
-              {tab !== 'monitor' && <p className="mt-1 text-[13px] text-mute">{matchMedia('(pointer: coarse)').matches ? 'Swipe sideways to orbit, pinch to zoom, tap a part to inspect it.' : zoomReady ? 'Scroll to zoom, right-drag to pan.' : 'Drag to orbit. Click the model, then scroll to zoom.'}{tab === 'visualize' && rotate ? ' Shafts turn 60 times slower than real speed.' : ''}</p>}
+              {tab === 'automate' && <p className="py-2 text-[14px] text-[#c5d0db]">{asm.story.captions[variant]}</p>}
+              {tab === 'monitor' && <p className="py-2 text-[14px] text-[#c5d0db]">{asm.speedNote}</p>}
+              {tab !== 'monitor' && <p className="mt-1 text-[13px] text-mute">{matchMedia('(pointer: coarse)').matches ? 'Swipe sideways to orbit, pinch to zoom, tap a part to inspect it.' : zoomReady ? 'Scroll to zoom, right-drag to pan.' : 'Drag to orbit. Click the model, then scroll to zoom.'}{tab === 'visualize' && rotate ? ' ' + asm.speedNote : ''}</p>}
             </div>
           </div>
           <div className="border-rule max-lg:border-t lg:min-h-0 lg:border-l">
-            {tab === 'visualize' && <Inspect items={items} selected={selected} onSelect={(id) => { setPlaying(false); setSelected(id) }} />}
-            <div hidden={tab !== 'automate'} className="h-full"><Automate active={tab === 'automate'} variant={variant} setVariant={pickVariant} setHighlight={setHighlight} /></div>
-            <div hidden={tab !== 'monitor'} className="h-full"><Monitor active={tab === 'monitor'} setFault={setFault} /></div>
+            {tab === 'visualize' && <Inspect asm={asm} items={items} selected={selected} onSelect={(id) => { setPlaying(false); setSelected(id) }} />}
+            <div hidden={tab !== 'automate'} className="h-full"><Automate key={asm.id} asm={asm} active={tab === 'automate'} variant={variant} setVariant={pickVariant} setHighlight={setHighlight} /></div>
+            <div hidden={tab !== 'monitor'} className="h-full"><Monitor key={asm.id} asm={asm} active={tab === 'monitor'} setFault={setFault} /></div>
           </div>
         </div>
       </div>
@@ -124,7 +148,12 @@ export default function Showcase() {
   )
 }
 
-function MachineState({ fault }) {
-  const s = fault >= 1 ? ['bg-fault', 'Alarm: bearing 6208, item 9'] : fault > 0 ? ['bg-warn', 'Warning: bearing 6208, item 9'] : ['bg-good', 'Running normally']
+const ICON = {
+  gearbox: <><circle cx="29" cy="17" r="11" strokeDasharray="3.2 2.4" /><circle cx="29" cy="17" r="3" /><circle cx="10" cy="12" r="6.5" strokeDasharray="2.6 2" /><circle cx="10" cy="12" r="1.6" /></>,
+  pump: <><path d="M22 28a12 12 0 1 1 12-13V3h7M27 3v3" /><path d="M22 16c0-4 3-6 6-5M22 16c3.500 2 3.500 5.500 1 7.500M22 16c-3.500 2-7 0-7.500-3" /><path d="M14 30h16" /></>,
+}
+
+function MachineState({ fault, names }) {
+  const s = fault >= 1 ? ['bg-fault', names[2]] : fault > 0 ? ['bg-warn', names[1]] : ['bg-good', names[0]]
   return <p role="status" className="flex min-h-9.5 items-center gap-2.5 px-2.5 text-[15px] font-semibold text-white"><span className={`h-2.5 w-2.5 rounded-full ${s[0]}`} />{s[1]}</p>
 }

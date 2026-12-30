@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
-import { KINDS, MOTOR } from './engineering.js'
+import { KINDS } from './engineering.js'
 
 const kg = (m) => (m < 0.1 ? `${Math.round(m * 1000)} g` : `${m >= 9.95 ? m.toFixed(1) : m.toFixed(2)} kg`)
 
-export default function Inspect({ items, selected, onSelect }) {
-  const part = items.find((p) => p.id === selected) ?? (selected === 'motor' ? MOTOR : null)
+export default function Inspect({ asm, items, selected, onSelect }) {
+  const part = items.find((p) => p.id === selected) ?? (selected && selected === asm.ref?.id ? asm.ref : null)
   const total = items.reduce((a, p) => a + p.total, 0), pieces = items.reduce((a, p) => a + p.qty, 0)
   const list = useRef()
   useEffect(() => {
@@ -14,7 +14,7 @@ export default function Inspect({ items, selected, onSelect }) {
   }, [selected])
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-baseline justify-between px-4 pt-3.5 pb-2"><h3 className="text-[17px]">Parts list</h3><p className="text-[14px] text-mute">{pieces} pieces, {total.toFixed(1)} kg without motor</p></div>
+      <div className="flex items-baseline justify-between px-4 pt-3.5 pb-2"><h3 className="text-[17px]">Parts list</h3><p className="text-[14px] text-mute">{pieces} pieces, {total.toFixed(1)} kg {asm.massNote}</p></div>
       <ul ref={list} className="thin border-y border-rule max-lg:max-h-[270px] lg:min-h-0 lg:flex-1 overflow-y-auto">
         {items.map((p) => (
           <li key={p.id}>

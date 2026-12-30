@@ -1,8 +1,8 @@
-# Source of the start page
+# KinetiqSource site source
 
-React, Tailwind, Three.js, Recharts, Lucide. Run `npm install`, then `npm run build`. Copy `dist/index.html` over the `index.html` in the folder above.
+`npm install`, then `npm run build`. Copy everything in `dist/` to the root of the site and delete old files in `app/`.
 
-- `src/engineering.js`: every engineering number, the checks and the telemetry simulation
-- `src/model.js`: the gearbox geometry. `src/viewer.js`: rendering, camera, labels
-- `src/Showcase.jsx` with `Inspect`, `Automate`, `Monitor`: the three tabs
-- `src/App.jsx`: page sections. `src/Booking.jsx`: the request form, which writes an email and sends nothing
+- `index.html`, `src/App.jsx`: start page. `workflows.html`, `src/Workflows.jsx`: AI workflows page.
+- `src/gearbox.js`, `src/pump.js`: one file per demo machine (parts, limits, story, telemetry). `src/viewer.js` draws either one.
+- `src/engineering.js`, `src/model.js`: gearbox data and geometry. `src/pump.data.js` is written by `node tools/pump.mjs`.
+- `src/Booking.jsx`: booking form. It posts to `worker/contact.js`, a Cloudflare Worker named `kinetiqsource-contact` at forms.kinetiqsource.se, which emails momin@kinetiqsource.se.

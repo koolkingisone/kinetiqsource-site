@@ -21,7 +21,7 @@ export function volume(geo) {
   return v
 }
 // Outward winding on every solid, then smooth curves with sharp corners.
-function finish(geo) {
+export function finish(geo) {
   let g = geo.index ? geo.toNonIndexed() : geo
   if (volume(g) < 0) {
     const p = g.attributes.position.array
@@ -30,24 +30,24 @@ function finish(geo) {
   g.deleteAttribute('uv'); g.deleteAttribute('normal')
   return toCreasedNormals(g, 0.55)
 }
-const arc = (r, x = 0, y = 0) => new THREE.Path().absarc(x, y, r, 0, TAU, true)
-const disc = (r, x = 0, y = 0) => new THREE.Shape().absarc(x, y, r, 0, TAU, false)
+export const arc = (r, x = 0, y = 0) => new THREE.Path().absarc(x, y, r, 0, TAU, true)
+export const disc = (r, x = 0, y = 0) => new THREE.Shape().absarc(x, y, r, 0, TAU, false)
 const poly = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))
 const polyHole = (pts) => new THREE.Path(pts.map(([x, y]) => new THREE.Vector2(x, y)))
-function ext(shape, z0, z1, { holes = [], bev = 0, seg = 40 } = {}) {
+export function ext(shape, z0, z1, { holes = [], bev = 0, seg = 40 } = {}) {
   shape.holes.push(...holes)
   const g = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - 2 * bev, curveSegments: seg, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 1, steps: 1 })
   return finish(g.translate(0, 0, z0 + bev))
 }
 // Turned part: profile as [radius, z] pairs. Closed when it has a bore.
-function turn(profile, closed = false, seg = 64) {
+export function turn(profile, closed = false, seg = 64) {
   const pts = profile.map(([r, z]) => new THREE.Vector2(r, z))
   if (closed) pts.push(pts[0].clone())
   return finish(new THREE.LatheGeometry(pts, seg).rotateX(Math.PI / 2))
 }
-const ring = (ri, ro, z0, z1, c = 0.6) => turn([[ri, z0], [ro - c, z0], [ro, z0 + c], [ro, z1 - c], [ro - c, z1], [ri, z1]], true)
+export const ring = (ri, ro, z0, z1, c = 0.6) => turn([[ri, z0], [ro - c, z0], [ro, z0 + c], [ro, z1 - c], [ro - c, z1], [ri, z1]], true)
 const at = (g, [x, y]) => g.translate(x, y, 0)
-const polar = (n, r, off = 0) => Array.from({ length: n }, (_, i) => [r * Math.cos(off + (i * TAU) / n), r * Math.sin(off + (i * TAU) / n)])
+export const polar = (n, r, off = 0) => Array.from({ length: n }, (_, i) => [r * Math.cos(off + (i * TAU) / n), r * Math.sin(off + (i * TAU) / n)])
 
 // Involute tooth form, 20 degree pressure angle, addendum 1.0 m, dedendum 1.25 m.
 // Tooth 0 is centred on angle 0. Flanks are thinned slightly for backlash.
@@ -171,7 +171,7 @@ const buildGear2 = () => [gearBody(G.z2, G.m1, 28, 52, 61), webDisc(25, 61, 35, 
 const buildGear4 = (v) => [gearBody(G.z4, G.m2, 64, 104, 70), webDisc(35, 70, 77, 91, 6, 12), ring(v.seat / 2, 35, 64, 118)]
 
 // Deep groove ball bearing. Returns races and balls so each can turn at its own speed.
-function bearing(d, D, B, z0, n) {
+export function bearing(d, D, B, z0, n) {
   const rp = (d + D) / 4, ball = 0.15 * (D - d), t = 0.17 * (D - d), zc = z0 + B / 2, z1 = z0 + B
   const g = ball * 0.8, ro = D / 2, ri = d / 2, c = 0.8, dip = ball * 0.3
   return {
@@ -182,7 +182,7 @@ function bearing(d, D, B, z0, n) {
   }
 }
 
-function capScrew(d, L, x, y, z, dir) { // head towards dir, bearing face at z
+export function capScrew(d, L, x, y, z, dir) { // head towards dir, bearing face at z
   const k = d, r = d / 2, hd = d * 0.8125
   const g = [turn([[0, 0], [hd, 0], [hd, k - 0.7], [hd - 0.7, k], [r * 0.75, k], [r * 0.7, k * 0.5], [0, k * 0.5]], false, 32), turn([[0, -L], [r - 0.8, -L], [r, -L + 0.8], [r, 0], [0, 0]], false, 24)]
   return g.map((q) => finish((dir < 0 ? q.rotateY(Math.PI) : q).translate(x, y, z)))

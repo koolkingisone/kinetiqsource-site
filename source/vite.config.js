@@ -1,10 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// One self-contained index.html: scripts, styles and fonts are inlined.
+// Two pages that share their code. Copy everything in dist/ to the root of the site.
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
-  build: { chunkSizeWarningLimit: 4000, assetsInlineLimit: 1e8 },
+  plugins: [react(), tailwindcss()],
+  build: { chunkSizeWarningLimit: 1500, assetsDir: 'app', rollupOptions: { input: ['index.html', 'workflows.html'] } },
 })
