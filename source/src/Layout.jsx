@@ -40,9 +40,9 @@ export default function Layout({ page, book, setBook, children }) {
           <div className="lg:justify-self-end"><button onClick={() => setBook('')} className="btn bg-safety text-white hover:bg-[#1d4fd0]">Book a 15-Min Audit</button><p className="mt-3 text-[15px] text-mute">or write to <a className="text-white underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a></p></div>
         </div>
         <ul className="mt-12 flex flex-wrap gap-x-9 gap-y-3 border-t border-rule pt-6 text-[15px]">
-          {[[MapPin, 'Based in Sweden'], [FileLock2, 'NDA-ready for proprietary CAD & sensor data'], [ReceiptText, 'F-skatt ready']].map(([I, t]) => <li key={t} className="flex items-center gap-2.5"><I size={18} className="text-sky1" aria-hidden="true" />{t}</li>)}
+          {[[MapPin, 'Based in Sweden'], [FileLock2, 'NDA-ready for proprietary CAD & sensor data', '/agreements.html'], [ReceiptText, 'F-skatt ready']].map(([I, t, href]) => <li key={t} className="flex items-center gap-2.5"><I size={18} className="text-sky1" aria-hidden="true" />{href ? <a className="underline underline-offset-4" href={href}>{t}</a> : t}</li>)}
         </ul>
-        <p className="mt-6 text-[14px] text-mute">© 2026 KinetiqSource. {home ? 'The gearbox, the pump, the check runs and the sensor values on this page are a demonstration, not a customer project.' : 'The pump, the AI steps and the sensor values on this page are a demonstration, not a customer project.'} <a className="text-white underline underline-offset-4" href="/privacy.html">Privacy</a></p>
+        <p className="mt-6 text-[14px] text-mute">© 2026 KinetiqSource. {home ? 'The gearbox, the pump, the check runs and the sensor values on this page are a demonstration, not a customer project.' : 'The pump, the AI steps and the sensor values on this page are a demonstration, not a customer project.'} <a className="text-white underline underline-offset-4" href="/agreements.html">Agreements (drafts)</a> · <a className="text-white underline underline-offset-4" href="/privacy.html">Privacy</a></p>
       </footer>
       <Booking open={book !== null} pick={book} onClose={() => setBook(null)} packages={PACKAGE_NAMES} />
     </div>
