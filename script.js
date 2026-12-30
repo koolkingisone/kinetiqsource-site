@@ -5,27 +5,47 @@ const FORM_ENDPOINT = '';
 
 const $ = (s, r = document) => r.querySelector(s);
 
-/* ---------- delivered cost by origin ---------- */
-{
-  // Example inputs: [origin, unit price, freight per order, inspection per order, duty %]. Replace with real quotes.
-  const quotes = [['China', 9, 600, 400, 6], ['Europe', 14.5, 80, 0, 0], ['US', 17, 450, 0, 0]], REJECTS = .02;
-  const nice = n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 500) * 500;
-  const eur = v => '€' + v.toFixed(2);
+/* ---------- cost per piece by origin ---------- */
+/* each row: [origin, cost per piece in three parts for an order of n] */
+function costChart(rows, { to, nice, unit, eur, say }) {
   function run() {
-    const n = nice(10 * 1000 ** ($('#qty').value / 100));
-    $('#qtyout').textContent = n.toLocaleString('en-GB') + ' parts';
-    $('#qty').setAttribute('aria-valuetext', n + ' parts');
-    const parts = quotes.map(([, p, f, c, d]) => [p, f / n, (p + f / n) * d / 100 + c / n].map(v => v / (1 - REJECTS)));
-    const cost = parts.map(q => q[0] + q[1] + q[2]), low = Math.min(...cost), top = Math.max(...cost), k = cost.indexOf(low);
-    const next = Math.min(...cost.filter((_, i) => i !== k)), who = quotes[k][0] === 'US' ? 'The US' : quotes[k][0];
-    $('#winner').textContent = next - low < .005 ? 'The two cheapest cost the same.' : `${who} is cheapest at ${n.toLocaleString('en-GB')} parts, by ${eur(next - low)} each.`;
-    $('#landed').innerHTML = parts.map((q, i) => `<div class="cost${i === k ? ' k' : ''}"><span>${quotes[i][0]}</span><div>${q.map(v => `<i style="width:${v / top * 100}%"></i>`).join('')}</div><b>${eur(cost[i])}</b></div>`).join('');
+    const n = nice(to($('#qty').value / 100)), count = n.toLocaleString('en-GB') + ' ' + unit(n);
+    $('#qtyout').textContent = count;
+    $('#qty').setAttribute('aria-valuetext', count);
+    const parts = rows.map(([, f]) => f(n)), cost = parts.map(q => q[0] + q[1] + q[2]);
+    const low = Math.min(...cost), top = Math.max(...cost), k = cost.indexOf(low), next = Math.min(...cost.filter((_, i) => i !== k));
+    $('#winner').textContent = next - low < .005 ? 'The two cheapest cost the same.' : say(rows[k][0] === 'US' ? 'The US' : rows[k][0], count, eur(next - low));
+    $('#landed').innerHTML = parts.map((q, i) => `<div class="cost${i === k ? ' k' : ''}"><span>${rows[i][0]}</span><div>${q.map(v => `<i style="width:${v / top * 100}%"></i>`).join('')}</div><b>${eur(cost[i])}</b></div>`).join('');
   }
   $('#qty').addEventListener('input', run); run();
 }
+if ($('#draw1')) {
+  // Example inputs: origin, unit price, freight per order, inspection per order, duty %. Replace with real quotes.
+  const quotes = [['China', 9, 600, 400, 6], ['Europe', 14.5, 80, 0, 0], ['US', 17, 450, 0, 0]], REJECTS = .02;
+  costChart(quotes.map(([who, p, f, c, d]) => [who, n => [p, f / n, (p + f / n) * d / 100 + c / n].map(v => v / (1 - REJECTS))]), {
+    to: x => 10 * 1000 ** x, nice: n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 500) * 500,
+    unit: () => 'parts', eur: v => '€' + v.toFixed(2), say: (who, n, d) => `${who} is cheapest at ${n}, by ${d} each.` });
+}
+if ($('#bands')) {
+  // One link = two radios, EUR before VAT. List prices 30 Dec 2026; board, cable, design and freight are assumptions.
+  const VAT_DE = 1.19, ANTENNA = 6.95 / 1.2 / .83415, BOARD = 30, CABLES = 10, DESIGN = 6000, FREIGHT = 20;
+  costChart([
+    ['Australia', n => [2 * 171.95 / VAT_DE, 4 * ANTENNA + CABLES, FREIGHT / n]],
+    ['US', n => [2 * 40.55, 2 * (BOARD + ANTENNA), (DESIGN + FREIGHT) / n]],
+    ['Germany', n => [2 * 59.4405 / VAT_DE, 2 * (BOARD + ANTENNA), (DESIGN + FREIGHT) / n]]
+  ], { to: x => 200 ** x, nice: n => n < 20 ? Math.round(n) : Math.round(n / 5) * 5, unit: n => n === 1 ? 'drone' : 'drones',
+    eur: v => '€' + Math.round(v).toLocaleString('en-GB'), say: (who, n, d) => `${who} is cheapest for ${n}, by ${d} per drone.` });
+
+  // Frequency chart: 430-438 MHz on the left, 860-930 MHz on the right, gap between.
+  const x = f => f < 500 ? (f - 430) / 8 * 13 : 19 + (f - 860) / 70 * 81;
+  const bar = ([a, b]) => `<i style="left:${x(a)}%;width:${x(b) - x(a)}%"></i>`;
+  const rows = [['Licence-free in Sweden', 'ok', [433.05, 434.79], [863, 870]], ['RFDesign', '', [868, 869]], ['Digi', '', [863, 870]], ['Würth', '', [869.4, 869.65]], ['Holybro', 'no', [433.05, 434.79]], ['Microhard', 'no', [902, 928]]];
+  $('#bands').innerHTML = rows.map(([name, c, ...b]) => `<div class="${c}"><span>${name}</span><div>${b.map(bar).join('')}</div></div>`).join('')
+    + `<div class="axis"><span>MHz</span><div>${[434, 866.5, 902, 928].map(f => `<b style="left:${x(f)}%">${f === 866.5 ? 868 : f === 434 ? 433 : f}</b>`).join('')}</div></div>`;
+}
 
 /* ---------- cross-sections, drawn to scale: 1 mm = 12 units ---------- */
-{
+if ($('#draw1')) {
   const K = 12, line = (d, w = 1) => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${w}"/>`;
   const text = (x, y, s, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
   const tick = (x, y) => line(`M${x - 4} ${y + 4}L${x + 4} ${y - 4}`, 1.3);
@@ -44,7 +64,7 @@ const $ = (s, r = document) => r.querySelector(s);
 }
 
 /* ---------- contact form ---------- */
-{
+if ($('#form')) {
   const form = $('#form'), status = $('#status'), box = $('#copytext'), copy = $('#copy');
   form.addEventListener('submit', async e => {
     e.preventDefault();

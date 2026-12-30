@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telemetry radio study | KinetiqSource</title>
+<meta name="description" content="Five drone telemetry radios from Australia, the US, Germany, China and Canada compared: Swedish radio rules, range, pros and cons, and cost per drone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kinetiqsource.se/telemetry.html">
+<meta property="og:url" content="https://kinetiqsource.se/telemetry.html">
+<meta property="og:title" content="Telemetry radio for an inspection drone">
+<meta property="og:description" content="Five drone telemetry radios from Australia, the US, Germany, China and Canada compared: Swedish radio rules, range, pros and cons, and cost per drone.">
+<meta property="og:image" content="https://kinetiqsource.se/assets/share.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor"/><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="var(--red)"/></svg>KinetiqSource</a>
+  <nav aria-label="Main"><a href="/#example">Camera arm</a><a href="/telemetry.html">Telemetry</a><a href="/#service">Service</a><a href="/#contact">Contact</a></nav>
+</header>
+<main id="main">
+<section class="band" id="study">
+  <h1>Telemetry radio for an inspection drone</h1>
+  <p class="lead">The drone must send position, battery and status to the ground from 5 km away, legally in Sweden. We checked radios from five countries.</p>
+  <p class="note top-note">We made this study to show our method. It is not a client project, and we have no agreement with these companies. Radio prices are public list prices from 30 December 2026.</p>
+
+  <div class="row"><h3>Is it legal?</h3><div>
+    <div id="bands" role="img" aria-label="Frequency chart. RFDesign, Digi and Würth transmit inside the Swedish licence-free band around 868 MHz. Holybro uses 433 MHz, where the power limit is lower than its full power. Microhard uses 902 to 928 MHz, which is not licence-free."></div>
+    <p>Three radios work in the European 868 MHz band. The Canadian radio uses the American 900 MHz band, which overlaps Swedish mobile networks. The Chinese radio sends 100 mW where Sweden allows 15 mW.</p>
+  </div></div>
+
+  <div class="row"><h3>Does it reach?</h3><div>
+    <table>
+      <thead><tr><th>Radio</th><th>Maker’s range</th><th>Spare signal at 5 km</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr class="pick"><td>RFDesign RFD868x-EU<span>Australia</span></td><td>20 km</td><td>31 dB</td><td>Pass</td></tr>
+        <tr><td>Digi XBee SX 868<span>US</span></td><td>14.5 km</td><td>18 dB</td><td>Pass</td></tr>
+        <tr><td>Würth Thebe-II<span>Germany</span></td><td>20 km</td><td>32 dB</td><td>Pass</td></tr>
+        <tr class="out"><td>Holybro SiK V3<span>China</span></td><td>0.5 km</td><td>Not needed</td><td>Fail</td></tr>
+        <tr class="out"><td>Microhard P900<span>Canada</span></td><td>Not stated</td><td>Not needed</td><td>Fail</td></tr>
+      </tbody></table>
+    <p>We ask for at least 15 dB spare, because real antennas tilt and move in flight.</p>
+  </div></div>
+
+  <div class="row"><h3>Pros and cons</h3><div class="pc">
+    <div><h4>RFDesign <span>Australia</span></h4><ul class="pro"><li>Plugs into a drone autopilot</li><li>14.5 g, with a CE version for Europe</li></ul><ul class="con"><li>Highest price per radio</li><li>On back order at the shop we checked</li></ul></div>
+    <div><h4>Digi <span>US</span></h4><ul class="pro"><li>Lowest radio price, 405 in stock</li><li>Weighs 3 g, encrypted</li></ul><ul class="con"><li>Needs a circuit board of its own</li><li>Least spare signal of the three</li></ul></div>
+    <div><h4>Würth Elektronik <span>Germany</span></h4><ul class="pro"><li>Strong signal, made in Germany</li><li>20 times the power of the Digi module</li></ul><ul class="con"><li>Needs a circuit board of its own</li><li>25 in stock, then 34 weeks</li></ul></div>
+    <div class="out"><h4>Holybro <span>China</span></h4><ul class="pro"><li>€55 for a complete pair</li><li>Good for short tests on the bench</li></ul><ul class="con"><li>Reaches a tenth of the distance</li><li>Must be turned down to be legal here</li></ul></div>
+    <div class="out"><h4>Microhard <span>Canada</span></h4><ul class="pro"><li>Up to 1 W of power</li><li>Adjustable in software</li></ul><ul class="con"><li>Not licence-free in Sweden</li><li>51 g, and sold out at €716 a pair</li></ul></div>
+  </div></div>
+
+  <div class="row"><h3>Expected cost</h3><div>
+    <div class="ins"><label for="qty"><span>Number of drones</span><output id="qtyout" for="qty"></output></label>
+    <input id="qty" type="range" min="0" max="100" value="38"></div>
+    <div id="landed"></div>
+    <ul class="key"><li>Two radios</li><li>Boards, antennas, cables</li><li>Design and freight</li></ul>
+    <p id="winner" role="status"></p>
+    <table class="money">
+      <thead><tr><th>Per drone, before VAT</th><th>Australia</th><th>US</th><th>Germany</th></tr></thead>
+      <tbody>
+        <tr><td>Two radios</td><td>€289</td><td>€81</td><td>€100</td></tr>
+        <tr><td>Two boards*</td><td>none</td><td>€60</td><td>€60</td></tr>
+        <tr><td>Antennas</td><td>€28</td><td>€14</td><td>€14</td></tr>
+        <tr><td>Cables*</td><td>€10</td><td>in board</td><td>in board</td></tr>
+        <tr><td>EU duty</td><td>0%</td><td>0%</td><td>none</td></tr>
+        <tr><td>Design, once*</td><td>none</td><td>€6,000</td><td>€6,000</td></tr>
+        <tr><td>Freight per order*</td><td>€20</td><td>€20</td><td>€20</td></tr>
+      </tbody></table>
+    <p class="note">*Our assumptions. The rest are list prices for single pieces. Swedish VAT of 25% comes on top, and most companies can reclaim it.</p>
+  </div></div>
+
+  <div class="row"><h3>Recommendation</h3><div class="advice">
+    <p>Fit the RFDesign radio in the first drones. Move to the Digi module once you plan more than about 35, and keep Würth as the second source.</p>
+  </div></div>
+
+  <div class="row"><h3>Still to confirm</h3><div>
+    <ul class="plain"><li>That the RFDesign radio sends its full power only between 869.4 and 869.65 MHz, for at most 10% of the time</li><li>A flight test at 5 km with the real antennas</li><li>Quotes for the board design and radio approval. At €3,000 the switch comes at 18 drones, at €10,000 at 59.</li><li>Volume prices and delivery times</li></ul>
+    <details><summary>Method and sources</summary>
+      <p>Data need: 400 bytes a second. That takes about 5% of the time on the RFDesign radio at 64 kbit/s before overhead, 6% on the Würth module at its 100 kbit/s setting, and 8% on the Digi module, which must then share it over at least three channels.</p>
+      <p>Spare signal is a free-space calculation at 868 MHz (105 dB loss over 5 km) with 2 dBi antennas at both ends, legal power and the makers’ sensitivity figures: −105, −106 and −106 dBm. It is not a field test. If the RFDesign radio had to stay at 25 mW, it would have 18 dB.</p>
+      <p>Radio rules: <a href="https://pts.se/contentassets/b05c8a7d01a64783aafc6a19e1b78590/ptsfs-2025-1-foreskrifter-om-undantag-fran-tillstandsplikt-for-anvandning-av-vissa-radiosandare.pdf">PTSFS 2025:1</a> (Swedish). Duty: <a href="https://www.zolltarif-finder.de/en/customs-code/85176200000">tariff code 8517 62</a>.</p>
+      <p>Specifications and prices: RFDesign <a href="https://media.distrelec.com/Web/Downloads/_t/ds/MODEM-RFD868x-EU_eng_tds.pdf">data sheet</a> and <a href="https://www.mybotshop.de/UAV-RFD-868x-EU-Long-Range-Modem_3">price</a>, Digi <a href="https://docs.digi.com/resources/documentation/digidocs/pdfs/90001538.pdf">manual</a> and price from mouser.de, Würth <a href="https://www.we-online.com/en/components/products/THEBE-II">data</a> and <a href="https://buerklin.com/en/p/wuerth-elektronik-eisos/wifi-modules/2609031181000/66S1042">price</a>, Holybro <a href="https://holybro.com/products/sik-telemetry-radio-v3">product page</a>, Microhard <a href="https://openelab.io/sv/products/holybro-microhard-v2-radio">product page</a>, antennas from <a href="https://www.3dxr.co.uk/">3DXR</a>. German prices are shown here without their 19% VAT. The Microhard price includes VAT. Converted at the ECB rates of 29 December 2026 (€1 = $1.0662 = £0.83415).</p>
+    </details>
+  </div></div>
+  <p class="acts"><a class="btn" href="/#contact">Ask about your part</a><a href="/#example">See the camera arm study</a></p>
+</section>
+</main>
+<footer class="band"><p><strong>KinetiqSource</strong></p><p>Based in Sweden. Delivering in the EU.</p><p><a href="/privacy.html">Privacy</a></p></footer>
+<script src="/script.js"></script>
+</body>
+</html>

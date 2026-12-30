@@ -15,3 +15,8 @@ To turn on the contact form, set `FORM_ENDPOINT` in `script.js`, remove `hidden`
 
 `scene.js` draws the camera arm in 3D with three.js (`assets/three.module.min.js`) and calculates its mass and bending. No build step.
 The example prices are in the `quotes` line of `script.js`. The table and text are in `index.html`. Credits and licences are in `THIRD-PARTY.txt`.
+
+## Pages
+- `index.html`: start page with the camera arm study
+- `telemetry.html`: telemetry radio study. Prices and assumptions for its cost chart are in `script.js` (search for `#bands`); the table and text on the page repeat them, so change both.
+- `privacy.html`, `404.html`, `robots.txt`, `sitemap.xml`

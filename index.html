@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KinetiqSource | Feasibility studies for sourced mechanical parts</title>
-<meta name="description" content="KinetiqSource compares suppliers of mechanical parts in China, Europe and the US on material, strength and delivered cost, and explains the result in a 60-second 3D film.">
+<title>KinetiqSource | Feasibility studies for parts sourced worldwide</title>
+<meta name="description" content="KinetiqSource compares suppliers worldwide for mechanical and electronic parts: feasibility, pros and cons, and delivered cost, explained in a 60-second 3D film.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://kinetiqsource.se/">
 <meta property="og:url" content="https://kinetiqsource.se/">
 <meta property="og:image" content="https://kinetiqsource.se/assets/share.jpg">
 <meta property="og:title" content="Compare suppliers before you commit to one">
-<meta property="og:description" content="Feasibility studies for mechanical parts from China, Europe and the US.">
+<meta property="og:description" content="Feasibility studies for mechanical and electronic parts from suppliers worldwide.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"KinetiqSource","url":"https://kinetiqsource.se/","description":"Feasibility studies and sourcing of mechanical and electronic parts from suppliers worldwide.","areaServed":"EU"}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,7 +19,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14H16z" fill="currentColor"/><path d="M19 2.4A14 14 0 0 1 29.6 13H19z" fill="var(--red)"/></svg>KinetiqSource</a>
-  <nav aria-label="Main"><a href="#example">Example study</a><a href="#film">Film</a><a href="#service">Service</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#example">Camera arm</a><a href="telemetry.html">Telemetry</a><a href="#service">Service</a><a href="#contact">Contact</a></nav>
 </header>
 
 <main id="main">
@@ -29,7 +31,7 @@
   </div>
   <section class="step first"><div class="say">
     <h1>Compare suppliers before you commit to one</h1>
-    <p>KinetiqSource studies mechanical parts from China, Europe and the US. We check material, strength and delivered cost, then explain the result in a 60-second 3D film.</p>
+    <p>KinetiqSource compares suppliers worldwide for mechanical and electronic parts. We check feasibility and delivered cost, then explain the result in a 60-second 3D film.</p>
     <p class="acts"><a class="btn" href="#example">See an example study</a><a href="#film">Watch the film</a></p>
   </div></section>
   <section class="step" id="example"><div class="say">
@@ -102,13 +104,28 @@
   </div>
 </section>
 
-<section id="service" class="band">
+<section id="radio" class="band">
+  <h2>Second study: telemetry radio for the same drone</h2>
+  <p class="lead">Five radios from five countries, checked against one job: send flight data from 5 km away, legally in Sweden.</p>
+  <table class="wide">
+    <thead><tr><th>Supplier</th><th>Result</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td>RFDesign<span>Australia</span></td><td>Buy first</td><td>Ready to fit, about €327 per drone</td></tr>
+      <tr><td>Digi<span>US</span></td><td>Pass</td><td>Cheapest from about 35 drones, but needs its own board</td></tr>
+      <tr><td>Würth Elektronik<span>Germany</span></td><td>Pass</td><td>Strongest link of the two modules</td></tr>
+      <tr class="out"><td>Holybro<span>China</span></td><td>Fail</td><td>Reaches 0.5 km, and too strong for Swedish rules</td></tr>
+      <tr class="out"><td>Microhard<span>Canada</span></td><td>Fail</td><td>Uses a band that is not licence-free in Sweden</td></tr>
+    </tbody></table>
+  <p><a class="btn" href="telemetry.html">Open the telemetry study</a></p>
+</section>
+
+<section id="service" class="band service">
   <h2>What we do for you</h2>
   <ol class="jobs">
     <li><h3>Requirement</h3><p>We agree with your team what the part must do, how many you need and what it may cost.</p></li>
-    <li><h3>Comparison</h3><p>We look for suppliers in China, Europe and the US, and compare material, strength and delivered cost.</p></li>
-    <li><h3>Result</h3><p>You get a recommendation, the numbers behind it and the 3D film.</p></li>
-    <li><h3>Supply</h3><p>If you go ahead, we arrange samples, production and delivery in the EU.</p></li>
+    <li><h3>Comparison</h3><p>We search suppliers worldwide, check who can meet it, and set out pros, cons and delivered cost.</p></li>
+    <li><h3>Result</h3><p>You get a recommendation, the numbers behind it and a 3D film that your whole team can follow.</p></li>
+    <li><h3>Supply</h3><p>If you go ahead, we arrange samples to test, production under your brand and delivery in the EU.</p></li>
   </ol>
 </section>
 
@@ -128,15 +145,15 @@
     </div>
     <p><label for="f-part">What is the part, and what must it survive?</label><textarea id="f-part" name="requirement" rows="5" required></textarea></p>
     <p class="hp" aria-hidden="true"><label for="f-site">Leave this empty</label><input id="f-site" name="_gotcha" tabindex="-1" autocomplete="off"></p>
-    <button class="btn" type="submit">Send request</button>
+    <button class="btn" type="submit">Request a feasibility video</button>
     <p id="status" role="status"></p>
     <textarea id="copytext" rows="7" readonly hidden aria-label="Your request as text"></textarea>
     <button id="copy" type="button" hidden>Copy request</button>
-    <p class="note">We use these details only to answer your request.</p>
+    <p class="note">We use these details only to answer your request. See our <a href="privacy.html">privacy notice</a>.</p>
   </form>
 </section>
 </main>
-<footer class="band"><p><strong>KinetiqSource</strong></p><p>Based in Sweden. Delivering in the EU.</p></footer>
+<footer class="band"><p><strong>KinetiqSource</strong></p><p>Based in Sweden. Delivering in the EU.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script src="script.js"></script>
 <script type="module" src="scene.js"></script>
 </body>
